@@ -37,7 +37,7 @@
 
     <div class="auth-footer">
       Déjà inscrit ?
-      <a routerLink="/login">Se connecter</a>
+      <a routerLink="/login" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') || '' }">Se connecter</a>
     </div>
   </nz-card>
 </div>

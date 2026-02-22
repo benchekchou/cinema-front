@@ -40,6 +40,21 @@
     <button nz-button nzType="primary" [nzLoading]="loading">Rechercher</button>
   </form>
 
+  <nz-alert
+    *ngIf="authRequired"
+    nzType="info"
+    nzShowIcon
+    nzMessage="Connectez-vous pour accéder à cette fonctionnalité"
+    [nzDescription]="authBannerTpl"
+    class="auth-banner"
+  ></nz-alert>
+  <ng-template #authBannerTpl>
+    <div class="auth-banner-actions">
+      <a nz-button nzType="primary" nzSize="small" routerLink="/login" [queryParams]="{ redirect: '/films/search' }">Se connecter</a>
+      <a nz-button nzSize="small" routerLink="/register">Créer un compte</a>
+    </div>
+  </ng-template>
+
   <nz-spin [nzSpinning]="loading">
     <nz-table [nzData]="films" [nzFrontPagination]="false" [nzShowPagination]="false" class="table-space">
       <thead>
@@ -59,7 +74,7 @@
           <td>{{ film.duree | number: '1.2-2' }}</td>
           <td>{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</td>
         </tr>
-        <tr *ngIf="!loading && films.length === 0">
+        <tr *ngIf="!loading && !authRequired && films.length === 0">
           <td colspan="5" class="empty-cell">Aucun résultat.</td>
         </tr>
       </tbody>

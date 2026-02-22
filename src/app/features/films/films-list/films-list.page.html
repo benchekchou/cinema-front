@@ -8,6 +8,21 @@
   </div>
 </div>
 
+<nz-alert
+  *ngIf="authRequired"
+  nzType="info"
+  nzShowIcon
+  nzMessage="Connectez-vous pour accéder à cette fonctionnalité"
+  [nzDescription]="authBannerTpl"
+  class="auth-banner"
+></nz-alert>
+<ng-template #authBannerTpl>
+  <div class="auth-banner-actions">
+    <a nz-button nzType="primary" nzSize="small" routerLink="/login" [queryParams]="{ redirect: '/films' }">Se connecter</a>
+    <a nz-button nzSize="small" routerLink="/register">Créer un compte</a>
+  </div>
+</ng-template>
+
 <nz-spin [nzSpinning]="loading">
   <nz-table [nzData]="displayedFilms" [nzFrontPagination]="false" [nzShowPagination]="false">
     <thead>
@@ -35,7 +50,7 @@
           <button nz-button nzType="link" (click)="openDetails(film)">Détails</button>
         </td>
       </tr>
-      <tr *ngIf="!loading && displayedFilms.length === 0">
+      <tr *ngIf="!loading && !authRequired && displayedFilms.length === 0">
         <td colspan="7" class="empty-cell">Aucun film trouvé.</td>
       </tr>
     </tbody>

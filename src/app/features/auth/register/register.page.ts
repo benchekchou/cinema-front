@@ -1,7 +1,7 @@
 import { NgIf } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -56,6 +56,7 @@ export class RegisterPageComponent {
     private readonly fb: FormBuilder,
     private readonly authService: AuthService,
     private readonly router: Router,
+    readonly route: ActivatedRoute,
     private readonly message: NzMessageService
   ) {}
 
@@ -78,7 +79,8 @@ export class RegisterPageComponent {
       )
       .subscribe(() => {
         this.message.success('Compte créé avec succès');
-        void this.router.navigate(['/']);
+        const redirectTo = this.route.snapshot.queryParamMap.get('redirect') ?? '/';
+        void this.router.navigateByUrl(redirectTo);
       });
   }
 

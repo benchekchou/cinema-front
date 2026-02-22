@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -6,17 +6,26 @@ import { catchError, throwError } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
 
-const PUBLIC_ENDPOINTS = ['/login', '/register'];
+/**
+ * Attach this token to HttpContext to mark a request as requiring authentication.
+ * On 401, these requests trigger a redirect to /login with returnUrl.
+ * Public requests (without this flag) show a non-blocking message instead.
+ */
+export const REQUIRES_AUTH = new HttpContextToken<boolean>(() => false);
+
+const AUTH_ENDPOINTS = ['/login', '/register'];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
   const message = inject(NzMessageService);
 
-  const isPublic = PUBLIC_ENDPOINTS.some((path) => req.url.endsWith(path));
+  const isAuthEndpoint = AUTH_ENDPOINTS.some((path) => req.url.endsWith(path));
   const token = authService.getAccessToken();
+  const requiresAuth = req.context.get(REQUIRES_AUTH);
 
-  const authRequest = !isPublic && token
+  // Attach token when available (even for public calls, backend may accept it)
+  const authRequest = !isAuthEndpoint && token
     ? req.clone({
         setHeaders: {
           Authorization: `${authService.getTokenType()} ${token}`
@@ -27,11 +36,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authRequest).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
-        if (error.status === 401 && !isPublic) {
-          authService.logout(false);
-          void router.navigate(['/login']);
-          message.error('Session expirée. Veuillez vous reconnecter.');
-        } else {
+        if (error.status === 401 && !isAuthEndpoint) {
+          if (requiresAuth) {
+            // Protected action: clear session and redirect to login
+            authService.logout(false);
+            const returnUrl = router.routerState.snapshot.url;
+            void router.navigate(['/login'], { queryParams: { redirect: returnUrl } });
+            message.error('Session expirée. Veuillez vous reconnecter.');
+          } else {
+            // Public browsing: show non-blocking info message, do NOT redirect
+            message.info('Connectez-vous pour accéder à cette fonctionnalité.');
+          }
+        } else if (error.status !== 401) {
           message.error(extractBackendErrorMessage(error));
         }
       } else {

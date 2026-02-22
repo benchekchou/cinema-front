@@ -4,6 +4,16 @@
   gap: 12px;
 }
 
+.auth-banner {
+  margin-top: 16px;
+}
+
+.auth-banner-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .table-space {
   margin-top: 16px;
 }

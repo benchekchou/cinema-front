@@ -1,28 +1,31 @@
 <div class="home-grid">
   <nz-card nzTitle="Cinéma SPA" class="hero-card">
     <p>
-      Frontend Angular + NgZorro connecté à l'API Cinema. Utilisez le menu latéral pour gérer les films,
-      rechercher des projections, réserver des places et administrer les tickets.
+      Bienvenue sur Cinema Front. Parcourez les films et les projections librement.
+      Pour réserver une place, connectez-vous ou créez un compte.
     </p>
 
-    <div class="hero-actions" *ngIf="currentUser$ | async as user; else guestActions">
-      <nz-tag nzColor="green">Connecté: {{ user.email }}</nz-tag>
-      <a nz-button nzType="primary" routerLink="/projections">Rechercher des projections</a>
-      <a nz-button routerLink="/reservations">Créer une réservation</a>
-    </div>
+    <div class="hero-actions">
+      <!-- Public actions always visible -->
+      <a nz-button nzType="primary" routerLink="/films">Voir les films</a>
+      <a nz-button routerLink="/projections">Rechercher des projections</a>
 
-    <ng-template #guestActions>
-      <div class="hero-actions">
-        <a nz-button nzType="primary" routerLink="/login">Se connecter</a>
-        <a nz-button nzType="default" routerLink="/register">Créer un compte</a>
-      </div>
-    </ng-template>
+      <ng-container *ngIf="currentUser$ | async as user; else guestCta">
+        <nz-tag nzColor="green">Connecté: {{ user.email }}</nz-tag>
+        <a nz-button nzType="default" routerLink="/reservations">Créer une réservation</a>
+      </ng-container>
+
+      <ng-template #guestCta>
+        <a nz-button nzType="default" routerLink="/login">Se connecter</a>
+        <a nz-button routerLink="/register">Créer un compte</a>
+      </ng-template>
+    </div>
   </nz-card>
 
   <nz-card nzTitle="Parcours rapide">
-    <p>1. Connectez-vous ou créez un compte.</p>
-    <p>2. Explorez les films et projections.</p>
-    <p>3. Sélectionnez une place disponible.</p>
-    <p>4. Réservez puis conservez le code de paiement.</p>
+    <p>1. Explorez les films et projections (aucun compte requis).</p>
+    <p>2. Trouvez une projection et consultez les places disponibles.</p>
+    <p>3. Connectez-vous ou créez un compte pour réserver.</p>
+    <p>4. Réservez puis conservez votre code de paiement.</p>
   </nz-card>
 </div>

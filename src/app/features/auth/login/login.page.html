@@ -22,7 +22,7 @@
 
     <div class="auth-footer">
       Pas encore inscrit ?
-      <a routerLink="/register">Créer un compte</a>
+      <a routerLink="/register" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') || '' }">Créer un compte</a>
     </div>
   </nz-card>
 </div>

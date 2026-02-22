@@ -1,8 +1,11 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/operators';
+import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzFormModule } from 'ng-zorro-antd/form';
@@ -21,6 +24,8 @@ import { FilmResponse } from '../../../models/films.models';
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterLink,
+    NzAlertModule,
     NzButtonModule,
     NzCardModule,
     NzFormModule,
@@ -41,6 +46,9 @@ export class FilmSearchByCategoryPageComponent {
   pageSize = 10;
 
   films: FilmResponse[] = [];
+
+  /** Set to true when backend returns 401 for this public endpoint */
+  authRequired = false;
 
   readonly form = this.fb.group({
     categorieId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
@@ -68,6 +76,7 @@ export class FilmSearchByCategoryPageComponent {
 
     const rawValue = this.form.getRawValue();
     this.pageSize = Number(rawValue.size);
+    this.authRequired = false;
 
     this.loading = true;
     this.filmsApi
@@ -82,9 +91,16 @@ export class FilmSearchByCategoryPageComponent {
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((response) => {
-        this.films = response.content;
-        this.total = response.totalElements;
+      .subscribe({
+        next: (response) => {
+          this.films = response.content;
+          this.total = response.totalElements;
+        },
+        error: (err: unknown) => {
+          if (err instanceof HttpErrorResponse && err.status === 401) {
+            this.authRequired = true;
+          }
+        }
       });
   }
 

@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { finalize } from 'rxjs/operators';
+import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzModalModule } from 'ng-zorro-antd/modal';
@@ -24,6 +26,7 @@ import { FilmResponse } from '../../../models/films.models';
     CommonModule,
     ReactiveFormsModule,
     RouterLink,
+    NzAlertModule,
     NzButtonModule,
     NzInputModule,
     NzModalModule,
@@ -48,6 +51,9 @@ export class FilmsListPageComponent implements OnInit {
   detailsVisible = false;
   selectedFilm: FilmResponse | null = null;
 
+  /** Set to true when backend returns 401 for this public endpoint */
+  authRequired = false;
+
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly isAdmin$ = this.authService.currentUser$.pipe(map((user) => user?.role === 'ROLE_ADMIN'));
 
@@ -69,6 +75,7 @@ export class FilmsListPageComponent implements OnInit {
 
   loadFilms(): void {
     this.loading = true;
+    this.authRequired = false;
 
     this.filmsApi
       .getFilms()
@@ -78,9 +85,16 @@ export class FilmsListPageComponent implements OnInit {
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((films) => {
-        this.allFilms = films;
-        this.applyFilterAndPaginate();
+      .subscribe({
+        next: (films) => {
+          this.allFilms = films;
+          this.applyFilterAndPaginate();
+        },
+        error: (err: unknown) => {
+          if (err instanceof HttpErrorResponse && err.status === 401) {
+            this.authRequired = true;
+          }
+        }
       });
   }
 

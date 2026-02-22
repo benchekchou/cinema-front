@@ -27,6 +27,16 @@
   justify-content: flex-end;
 }
 
+.auth-banner {
+  margin-bottom: 16px;
+}
+
+.auth-banner-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .empty-cell {
   text-align: center;
   color: rgba(0, 0, 0, 0.45);

@@ -29,24 +29,41 @@
           Accueil
         </li>
 
-        <ng-container *ngIf="currentUser$ | async as user; else publicMenu">
-          <li nz-menu-item routerLink="/films" routerLinkActive="ant-menu-item-selected">Films</li>
-          <li nz-menu-item routerLink="/films/search" routerLinkActive="ant-menu-item-selected">Films par catégorie</li>
-          <li nz-menu-item routerLink="/projections" routerLinkActive="ant-menu-item-selected">Recherche projections</li>
-          <li nz-menu-item routerLink="/reservations" routerLinkActive="ant-menu-item-selected">Réservations</li>
+        <!-- Public menu items always visible -->
+        <li nz-menu-item routerLink="/films" routerLinkActive="ant-menu-item-selected">Films</li>
+        <li nz-menu-item routerLink="/films/search" routerLinkActive="ant-menu-item-selected">Films par catégorie</li>
+        <li nz-menu-item routerLink="/projections" routerLinkActive="ant-menu-item-selected">Projections</li>
 
-          <li *ngIf="user.role === 'ROLE_ADMIN'" nz-menu-item routerLink="/tickets" routerLinkActive="ant-menu-item-selected">
-            Tickets
+        <!-- Reservation: auth-gated navigation -->
+        <li
+          *ngIf="isLoggedIn$ | async; else reservationLocked"
+          nz-menu-item
+          routerLink="/reservations"
+          routerLinkActive="ant-menu-item-selected"
+        >
+          Réservation
+        </li>
+        <ng-template #reservationLocked>
+          <li nz-menu-item (click)="navigateReservation()" nz-tooltip nzTooltipTitle="Connexion requise">
+            Réservation <span nz-icon nzType="lock" nzTheme="outline" class="lock-icon"></span>
           </li>
-          <li *ngIf="user.role === 'ROLE_ADMIN'" nz-menu-item routerLink="/admin/films" routerLinkActive="ant-menu-item-selected">
-            Admin Films
+        </ng-template>
+
+        <!-- Admin section: only visible for ROLE_ADMIN -->
+        <ng-container *ngIf="isAdmin$ | async">
+          <li nz-menu-group nzTitle="Administration">
+            <ul>
+              <li nz-menu-item routerLink="/admin/films" routerLinkActive="ant-menu-item-selected">Admin Films</li>
+              <li nz-menu-item routerLink="/admin/tickets" routerLinkActive="ant-menu-item-selected">Tickets</li>
+            </ul>
           </li>
         </ng-container>
 
-        <ng-template #publicMenu>
+        <!-- Login/Register shown only when logged out -->
+        <ng-container *ngIf="!(isLoggedIn$ | async)">
           <li nz-menu-item routerLink="/login" routerLinkActive="ant-menu-item-selected">Connexion</li>
           <li nz-menu-item routerLink="/register" routerLinkActive="ant-menu-item-selected">Inscription</li>
-        </ng-template>
+        </ng-container>
       </ul>
     </nz-sider>
 

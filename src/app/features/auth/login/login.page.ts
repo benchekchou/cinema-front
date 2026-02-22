@@ -41,7 +41,7 @@ export class LoginPageComponent {
     private readonly fb: FormBuilder,
     private readonly authService: AuthService,
     private readonly router: Router,
-    private readonly route: ActivatedRoute,
+    readonly route: ActivatedRoute,
     private readonly message: NzMessageService
   ) {}
 

@@ -18,13 +18,16 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzPaginationModule } from 'ng-zorro-antd/pagination';
+import { NzResultModule } from 'ng-zorro-antd/result';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
+import { NzStepsModule } from 'ng-zorro-antd/steps';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 
 import { ProjectionsApiService } from '../../../api/projections-api.service';
 import { ReservationsApiService } from '../../../api/reservations-api.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { AvailablePlace, ProjectionSearchResponse } from '../../../models/projections.models';
 import { ReservationRequest, ReservationResponse } from '../../../models/reservations.models';
 import { AvailablePlacesModalComponent } from '../../../shared/components/available-places-modal/available-places-modal.component';
@@ -51,8 +54,10 @@ const atLeastOneFilterValidator: ValidatorFn = (control: AbstractControl): Valid
     NzInputModule,
     NzInputNumberModule,
     NzPaginationModule,
+    NzResultModule,
     NzSelectModule,
     NzSpinModule,
+    NzStepsModule,
     NzTableModule,
     NzTagModule,
     AvailablePlacesModalComponent
@@ -61,6 +66,8 @@ const atLeastOneFilterValidator: ValidatorFn = (control: AbstractControl): Valid
   styleUrls: ['./reservation.page.css']
 })
 export class ReservationPageComponent {
+  currentStep = 0;
+
   searchingProjections = false;
   reserving = false;
 
@@ -69,6 +76,8 @@ export class ReservationPageComponent {
   projectionTotal = 0;
   projections: ProjectionSearchResponse[] = [];
 
+  selectedProjection: ProjectionSearchResponse | null = null;
+  selectedPlace: AvailablePlace | null = null;
   placesModalVisible = false;
   reservationResult: ReservationResponse | null = null;
 
@@ -85,8 +94,6 @@ export class ReservationPageComponent {
   );
 
   readonly reservationForm = this.fb.group({
-    projectionId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
-    placeId: this.fb.control<number | null>(null, [Validators.required, Validators.min(1)]),
     nomClient: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(255)])
   });
 
@@ -96,8 +103,25 @@ export class ReservationPageComponent {
     private readonly fb: FormBuilder,
     private readonly projectionsApi: ProjectionsApiService,
     private readonly reservationsApi: ReservationsApiService,
+    private readonly authService: AuthService,
     private readonly message: NzMessageService
   ) {}
+
+  // ── Step navigation ──
+
+  nextStep(): void {
+    if (this.currentStep < 3) {
+      this.currentStep++;
+    }
+  }
+
+  prevStep(): void {
+    if (this.currentStep > 0) {
+      this.currentStep--;
+    }
+  }
+
+  // ── Step 0: Search projections ──
 
   searchProjections(resetPage = false): void {
     if (this.projectionSearchForm.invalid) {
@@ -141,19 +165,19 @@ export class ReservationPageComponent {
   }
 
   chooseProjection(projection: ProjectionSearchResponse): void {
-    this.reservationForm.patchValue({
-      projectionId: projection.projectionId,
-      placeId: null
-    });
-    this.message.info(`Projection ${projection.projectionId} sélectionnée.`);
+    this.selectedProjection = projection;
+    this.selectedPlace = null;
+    this.message.info(`Projection "${projection.filmTitre}" sélectionnée.`);
+    this.currentStep = 1;
   }
 
+  // ── Step 1: Select place ──
+
   openPlacesModal(): void {
-    if (!this.reservationForm.value.projectionId) {
-      this.message.warning('Veuillez renseigner un projectionId.');
+    if (!this.selectedProjection) {
+      this.message.warning('Sélectionnez une projection d\'abord.');
       return;
     }
-
     this.placesModalVisible = true;
   }
 
@@ -162,21 +186,39 @@ export class ReservationPageComponent {
   }
 
   onPlaceSelected(place: AvailablePlace): void {
-    this.reservationForm.patchValue({ placeId: place.placeId });
-    this.message.success(`Place ${place.numero} sélectionnée.`);
+    this.selectedPlace = place;
+    this.message.success(`Place n°${place.numero} sélectionnée.`);
+    this.currentStep = 2;
   }
 
-  submitReservation(): void {
+  // ── Step 2: Enter client name ──
+
+  proceedToConfirm(): void {
     if (this.reservationForm.invalid) {
       this.reservationForm.markAllAsTouched();
       return;
     }
 
-    const rawValue = this.reservationForm.getRawValue();
+    if (!this.authService.isAuthenticated()) {
+      this.message.warning('Veuillez vous connecter pour finaliser la réservation.');
+      return;
+    }
+
+    this.currentStep = 3;
+  }
+
+  // ── Step 3: Confirm ──
+
+  submitReservation(): void {
+    if (!this.selectedProjection || !this.selectedPlace) {
+      this.message.error('Projection ou place manquante.');
+      return;
+    }
+
     const payload: ReservationRequest = {
-      nomClient: rawValue.nomClient.trim(),
-      placeId: Number(rawValue.placeId),
-      projectionId: Number(rawValue.projectionId)
+      nomClient: this.reservationForm.getRawValue().nomClient.trim(),
+      placeId: this.selectedPlace.placeId,
+      projectionId: this.selectedProjection.projectionId
     };
 
     this.reserving = true;
@@ -208,5 +250,15 @@ export class ReservationPageComponent {
     }
 
     this.message.info(`Code de paiement: ${code}`);
+  }
+
+  resetWizard(): void {
+    this.currentStep = 0;
+    this.selectedProjection = null;
+    this.selectedPlace = null;
+    this.reservationResult = null;
+    this.projections = [];
+    this.projectionSearchForm.reset();
+    this.reservationForm.reset();
   }
 }

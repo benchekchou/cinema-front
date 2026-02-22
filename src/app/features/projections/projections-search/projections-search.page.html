@@ -60,6 +60,21 @@
     </div>
   </form>
 
+  <nz-alert
+    *ngIf="authRequired"
+    nzType="info"
+    nzShowIcon
+    nzMessage="Connectez-vous pour accéder à cette fonctionnalité"
+    [nzDescription]="authBannerTpl"
+    class="auth-banner"
+  ></nz-alert>
+  <ng-template #authBannerTpl>
+    <div class="auth-banner-actions">
+      <a nz-button nzType="primary" nzSize="small" routerLink="/login" [queryParams]="{ redirect: '/projections' }">Se connecter</a>
+      <a nz-button nzSize="small" routerLink="/register">Créer un compte</a>
+    </div>
+  </ng-template>
+
   <nz-spin [nzSpinning]="loading">
     <nz-table [nzData]="projections" [nzFrontPagination]="false" [nzShowPagination]="false" class="table-space">
       <thead>
@@ -86,7 +101,7 @@
           </td>
         </tr>
 
-        <tr *ngIf="!loading && projections.length === 0">
+        <tr *ngIf="!loading && !authRequired && projections.length === 0">
           <td colspan="7" class="empty-cell">Aucune projection trouvée.</td>
         </tr>
       </tbody>

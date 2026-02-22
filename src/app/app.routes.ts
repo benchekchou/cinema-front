@@ -19,15 +19,14 @@ export const appRoutes: Routes = [
     loadComponent: () =>
       import('./features/auth/register/register.page').then((m) => m.RegisterPageComponent)
   },
+  // ── Public routes (no AuthGuard) ──
   {
     path: 'films',
-    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/films/films-list/films-list.page').then((m) => m.FilmsListPageComponent)
   },
   {
     path: 'films/search',
-    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/films/film-search-by-category/film-search-by-category.page').then(
         (m) => m.FilmSearchByCategoryPageComponent
@@ -35,12 +34,12 @@ export const appRoutes: Routes = [
   },
   {
     path: 'projections',
-    canActivate: [authGuard],
     loadComponent: () =>
       import('./features/projections/projections-search/projections-search.page').then(
         (m) => m.ProjectionsSearchPageComponent
       )
   },
+  // ── Protected routes (AuthGuard required) ──
   {
     path: 'reservations',
     canActivate: [authGuard],
@@ -49,19 +48,20 @@ export const appRoutes: Routes = [
         (m) => m.ReservationPageComponent
       )
   },
-  {
-    path: 'tickets',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['ROLE_ADMIN'] },
-    loadComponent: () =>
-      import('./features/tickets/tickets-list/tickets-list.page').then((m) => m.TicketsListPageComponent)
-  },
+  // ── Admin routes (AuthGuard + RoleGuard ROLE_ADMIN) ──
   {
     path: 'admin/films',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['ROLE_ADMIN'] },
     loadComponent: () =>
       import('./features/films/film-create/film-create.page').then((m) => m.FilmCreatePageComponent)
+  },
+  {
+    path: 'admin/tickets',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ROLE_ADMIN'] },
+    loadComponent: () =>
+      import('./features/tickets/tickets-list/tickets-list.page').then((m) => m.TicketsListPageComponent)
   },
   {
     path: '**',

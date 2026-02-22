@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -9,7 +10,9 @@ import {
   ValidatorFn,
   Validators
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/operators';
+import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
@@ -39,6 +42,8 @@ const atLeastOneFilterValidator: ValidatorFn = (control: AbstractControl): Valid
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    RouterLink,
+    NzAlertModule,
     NzButtonModule,
     NzCardModule,
     NzDatePickerModule,
@@ -64,6 +69,9 @@ export class ProjectionsSearchPageComponent {
 
   selectedProjectionId: number | null = null;
   placesModalVisible = false;
+
+  /** Set to true when backend returns 401 for this public endpoint */
+  authRequired = false;
 
   readonly form = this.fb.group(
     {
@@ -96,6 +104,7 @@ export class ProjectionsSearchPageComponent {
 
     const rawValue = this.form.getRawValue();
     this.pageSize = Number(rawValue.size);
+    this.authRequired = false;
 
     this.loading = true;
 
@@ -114,9 +123,16 @@ export class ProjectionsSearchPageComponent {
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((response) => {
-        this.projections = response.content;
-        this.total = response.totalElements;
+      .subscribe({
+        next: (response) => {
+          this.projections = response.content;
+          this.total = response.totalElements;
+        },
+        error: (err: unknown) => {
+          if (err instanceof HttpErrorResponse && err.status === 401) {
+            this.authRequired = true;
+          }
+        }
       });
   }
 
