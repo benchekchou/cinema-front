@@ -1,0 +1,28 @@
+<div class="auth-wrapper">
+  <nz-card nzTitle="Connexion" class="auth-card">
+    <form nz-form [formGroup]="form" nzLayout="vertical" (ngSubmit)="submit()">
+      <nz-form-item>
+        <nz-form-label nzRequired>Email</nz-form-label>
+        <nz-form-control nzErrorTip="Email invalide">
+          <input nz-input type="email" formControlName="email" placeholder="client@cinema.local" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>Mot de passe</nz-form-label>
+        <nz-form-control nzErrorTip="Mot de passe requis">
+          <input nz-input type="password" formControlName="password" placeholder="********" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <button nz-button nzType="primary" class="full-width" [nzLoading]="loading">
+        Se connecter
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Pas encore inscrit ?
+      <a routerLink="/register">Créer un compte</a>
+    </div>
+  </nz-card>
+</div>

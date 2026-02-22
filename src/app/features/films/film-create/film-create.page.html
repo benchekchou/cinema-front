@@ -1,0 +1,99 @@
+<div class="admin-grid">
+  <nz-card nzTitle="Créer un film (ADMIN)">
+    <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <nz-form-item>
+          <nz-form-label nzRequired>Titre</nz-form-label>
+          <nz-form-control nzErrorTip="Titre requis">
+            <input nz-input formControlName="titre" placeholder="Interstellar" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label nzRequired>Durée (heures)</nz-form-label>
+          <nz-form-control nzErrorTip="Durée invalide">
+            <nz-input-number formControlName="duree" [nzStep]="0.1" [nzMin]="0.1" [nzPrecision]="2"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label nzRequired>Catégorie ID</nz-form-label>
+          <nz-form-control nzErrorTip="Catégorie invalide">
+            <nz-input-number formControlName="categorieId" [nzMin]="1"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Date de sortie</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="dateSortie"></nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Réalisateur</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="realisateur" placeholder="Christopher Nolan" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Photo</nz-form-label>
+          <nz-form-control>
+            <input nz-input formControlName="photo" placeholder="interstellar.jpg" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <nz-form-item>
+        <nz-form-label>Description</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input formControlName="description" rows="4" placeholder="Description"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+
+      <button nz-button nzType="primary" [nzLoading]="creating">Créer</button>
+    </form>
+  </nz-card>
+
+  <nz-card nzTitle="Films existants">
+    <button nz-button nzType="default" (click)="loadFilms()" [nzLoading]="loadingFilms">Actualiser</button>
+
+    <nz-spin [nzSpinning]="loadingFilms">
+      <nz-table [nzData]="films" [nzFrontPagination]="false" [nzShowPagination]="false" class="table-space">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Titre</th>
+            <th>Catégorie</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let film of films">
+            <td>{{ film.id }}</td>
+            <td>{{ film.titre }}</td>
+            <td>{{ film.categorieId }}</td>
+            <td>{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</td>
+            <td>
+              <a
+                nz-button
+                nzType="link"
+                nzDanger
+                nz-popconfirm
+                nzPopconfirmTitle="Supprimer ce film ?"
+                (nzOnConfirm)="deleteFilm(film.id)"
+              >
+                Supprimer
+              </a>
+            </td>
+          </tr>
+          <tr *ngIf="!loadingFilms && films.length === 0">
+            <td colspan="5" class="empty-cell">Aucun film disponible.</td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </nz-spin>
+  </nz-card>
+</div>

@@ -1,0 +1,28 @@
+<div class="home-grid">
+  <nz-card nzTitle="Cinéma SPA" class="hero-card">
+    <p>
+      Frontend Angular + NgZorro connecté à l'API Cinema. Utilisez le menu latéral pour gérer les films,
+      rechercher des projections, réserver des places et administrer les tickets.
+    </p>
+
+    <div class="hero-actions" *ngIf="currentUser$ | async as user; else guestActions">
+      <nz-tag nzColor="green">Connecté: {{ user.email }}</nz-tag>
+      <a nz-button nzType="primary" routerLink="/projections">Rechercher des projections</a>
+      <a nz-button routerLink="/reservations">Créer une réservation</a>
+    </div>
+
+    <ng-template #guestActions>
+      <div class="hero-actions">
+        <a nz-button nzType="primary" routerLink="/login">Se connecter</a>
+        <a nz-button nzType="default" routerLink="/register">Créer un compte</a>
+      </div>
+    </ng-template>
+  </nz-card>
+
+  <nz-card nzTitle="Parcours rapide">
+    <p>1. Connectez-vous ou créez un compte.</p>
+    <p>2. Explorez les films et projections.</p>
+    <p>3. Sélectionnez une place disponible.</p>
+    <p>4. Réservez puis conservez le code de paiement.</p>
+  </nz-card>
+</div>

@@ -1,0 +1,43 @@
+<div class="auth-wrapper">
+  <nz-card nzTitle="Inscription" class="auth-card">
+    <form nz-form [formGroup]="form" nzLayout="vertical" (ngSubmit)="submit()">
+      <nz-form-item>
+        <nz-form-label nzRequired>Email</nz-form-label>
+        <nz-form-control nzErrorTip="Email invalide">
+          <input nz-input type="email" formControlName="email" placeholder="new.client@cinema.local" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>Mot de passe</nz-form-label>
+        <nz-form-control nzErrorTip="Min 8 chars, majuscule, minuscule et chiffre requis">
+          <input nz-input type="password" formControlName="password" placeholder="Client1234" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>Confirmer le mot de passe</nz-form-label>
+        <nz-form-control [nzErrorTip]="passwordMismatchTpl">
+          <input nz-input type="password" formControlName="confirmPassword" placeholder="Client1234" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <ng-template #passwordMismatchTpl>
+        <ng-container *ngIf="hasPasswordMismatch(); else confirmTip">Les mots de passe ne correspondent pas</ng-container>
+      </ng-template>
+
+      <ng-template #confirmTip>
+        Confirmation requise
+      </ng-template>
+
+      <button nz-button nzType="primary" class="full-width" [nzLoading]="loading">
+        Créer mon compte
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Déjà inscrit ?
+      <a routerLink="/login">Se connecter</a>
+    </div>
+  </nz-card>
+</div>

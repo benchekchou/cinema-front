@@ -1,0 +1,159 @@
+<div class="reservation-layout">
+  <nz-card nzTitle="1) Choisir une projection">
+    <form nz-form nzLayout="vertical" [formGroup]="projectionSearchForm" (ngSubmit)="searchProjections(true)">
+      <div class="search-grid">
+        <nz-form-item>
+          <nz-form-label>Ville ID</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="villeId" [nzMin]="1"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Cinema ID</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="cinemaId" [nzMin]="1"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Date</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="date"></nz-date-picker>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Taille page</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="size" [nzMin]="1" [nzMax]="100"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Tri</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="sortField">
+              <nz-option nzLabel="Date" nzValue="dateProjection"></nz-option>
+              <nz-option nzLabel="Prix" nzValue="prix"></nz-option>
+              <nz-option nzLabel="Film" nzValue="filmTitre"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Ordre</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="sortDirection">
+              <nz-option nzLabel="Asc" nzValue="asc"></nz-option>
+              <nz-option nzLabel="Desc" nzValue="desc"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="search-footer">
+        <button nz-button nzType="primary" [nzLoading]="searchingProjections">Rechercher projections</button>
+        <span class="hint" *ngIf="projectionSearchForm.errors?.['atLeastOneFilter'] && (projectionSearchForm.touched || projectionSearchForm.dirty)">
+          Saisissez au moins un filtre (ville, cinema ou date).
+        </span>
+      </div>
+    </form>
+
+    <nz-spin [nzSpinning]="searchingProjections">
+      <nz-table [nzData]="projections" [nzFrontPagination]="false" [nzShowPagination]="false" class="table-space">
+        <thead>
+          <tr>
+            <th>Projection ID</th>
+            <th>Film</th>
+            <th>Ville</th>
+            <th>Cinema</th>
+            <th>Date</th>
+            <th>Prix</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let projection of projections">
+            <td>{{ projection.projectionId }}</td>
+            <td>{{ projection.filmTitre }}</td>
+            <td>{{ projection.villeNom }}</td>
+            <td>{{ projection.cinemaNom }}</td>
+            <td>{{ projection.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ projection.prix | number: '1.2-2' }}</td>
+            <td>
+              <button nz-button nzType="link" (click)="chooseProjection(projection)">Choisir</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="!searchingProjections && projections.length === 0">
+            <td colspan="7" class="empty-cell">Aucune projection trouvée.</td>
+          </tr>
+        </tbody>
+      </nz-table>
+
+      <div class="pagination-wrap" *ngIf="projectionTotal > projectionPageSize">
+        <nz-pagination
+          [nzPageIndex]="projectionPageIndex"
+          [nzPageSize]="projectionPageSize"
+          [nzTotal]="projectionTotal"
+          (nzPageIndexChange)="onProjectionPageChange($event)"
+        ></nz-pagination>
+      </div>
+    </nz-spin>
+  </nz-card>
+
+  <nz-card nzTitle="2) Réserver une place">
+    <form nz-form nzLayout="vertical" [formGroup]="reservationForm" (ngSubmit)="submitReservation()">
+      <div class="reservation-grid">
+        <nz-form-item>
+          <nz-form-label nzRequired>Projection ID</nz-form-label>
+          <nz-form-control nzErrorTip="Projection requise">
+            <nz-input-number formControlName="projectionId" [nzMin]="1"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label nzRequired>Place ID</nz-form-label>
+          <nz-form-control nzErrorTip="Place requise">
+            <nz-input-number formControlName="placeId" [nzMin]="1"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item class="name-field">
+          <nz-form-label nzRequired>Nom client</nz-form-label>
+          <nz-form-control nzErrorTip="Nom client requis">
+            <input nz-input formControlName="nomClient" placeholder="Hamza Benchekchou" />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="reservation-actions">
+        <button nz-button type="button" (click)="openPlacesModal()">Voir places disponibles</button>
+        <button nz-button nzType="primary" [nzLoading]="reserving">Réserver</button>
+      </div>
+    </form>
+  </nz-card>
+
+  <nz-card *ngIf="reservationResult as result" nzTitle="3) Réservation confirmée">
+    <p><strong>Ticket ID:</strong> {{ result.ticketId }}</p>
+    <p><strong>Projection ID:</strong> {{ result.projectionId }}</p>
+    <p><strong>Place ID:</strong> {{ result.placeId }}</p>
+    <p><strong>Nom client:</strong> {{ result.nomClient }}</p>
+    <p><strong>Prix:</strong> {{ result.prix | number: '1.2-2' }}</p>
+    <p>
+      <strong>Code paiement:</strong>
+      <nz-tag nzColor="success">{{ result.codePayement }}</nz-tag>
+      <button nz-button nzType="link" (click)="copyCodePayement()">Copier</button>
+    </p>
+    <p><strong>Réservée:</strong> {{ result.reservee ? 'Oui' : 'Non' }}</p>
+  </nz-card>
+</div>
+
+<app-available-places-modal
+  [visible]="placesModalVisible"
+  [projectionId]="reservationForm.value.projectionId ?? null"
+  [selectable]="true"
+  (visibleChange)="onPlacesModalVisibleChange($event)"
+  (placeSelected)="onPlaceSelected($event)"
+></app-available-places-modal>

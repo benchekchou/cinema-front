@@ -1,0 +1,77 @@
+<nz-card nzTitle="Recherche de films par catégorie">
+  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="search(true)">
+    <div class="search-grid">
+      <nz-form-item>
+        <nz-form-label nzRequired>Catégorie ID</nz-form-label>
+        <nz-form-control nzErrorTip="Catégorie requise">
+          <nz-input-number formControlName="categorieId" [nzMin]="1"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>Taille de page</nz-form-label>
+        <nz-form-control>
+          <nz-input-number formControlName="size" [nzMin]="1" [nzMax]="100"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>Tri</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="sortField">
+            <nz-option nzLabel="Titre" nzValue="titre"></nz-option>
+            <nz-option nzLabel="Date sortie" nzValue="dateSortie"></nz-option>
+            <nz-option nzLabel="Durée" nzValue="duree"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>Ordre</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="sortDirection">
+            <nz-option nzLabel="Asc" nzValue="asc"></nz-option>
+            <nz-option nzLabel="Desc" nzValue="desc"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+
+    <button nz-button nzType="primary" [nzLoading]="loading">Rechercher</button>
+  </form>
+
+  <nz-spin [nzSpinning]="loading">
+    <nz-table [nzData]="films" [nzFrontPagination]="false" [nzShowPagination]="false" class="table-space">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Titre</th>
+          <th>Réalisateur</th>
+          <th>Durée (h)</th>
+          <th>Date sortie</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let film of films">
+          <td>{{ film.id }}</td>
+          <td>{{ film.titre }}</td>
+          <td>{{ film.realisateur || '-' }}</td>
+          <td>{{ film.duree | number: '1.2-2' }}</td>
+          <td>{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</td>
+        </tr>
+        <tr *ngIf="!loading && films.length === 0">
+          <td colspan="5" class="empty-cell">Aucun résultat.</td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <div class="pagination-wrap" *ngIf="total > pageSize">
+      <nz-pagination
+        [nzPageIndex]="pageIndex"
+        [nzPageSize]="pageSize"
+        [nzTotal]="total"
+        (nzPageIndexChange)="onPageChange($event)"
+      ></nz-pagination>
+    </div>
+  </nz-spin>
+</nz-card>

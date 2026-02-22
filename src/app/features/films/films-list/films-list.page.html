@@ -1,0 +1,69 @@
+<div class="page-header">
+  <h2>Catalogue des films</h2>
+
+  <div class="header-actions">
+    <input nz-input [formControl]="searchControl" placeholder="Rechercher par titre" class="search-input" />
+    <button nz-button (click)="loadFilms()" [nzLoading]="loading">Actualiser</button>
+    <a *ngIf="isAdmin$ | async" nz-button nzType="primary" routerLink="/admin/films">Gestion Admin</a>
+  </div>
+</div>
+
+<nz-spin [nzSpinning]="loading">
+  <nz-table [nzData]="displayedFilms" [nzFrontPagination]="false" [nzShowPagination]="false">
+    <thead>
+      <tr>
+        <th>Titre</th>
+        <th>Réalisateur</th>
+        <th>Durée (h)</th>
+        <th>Date sortie</th>
+        <th>Catégorie</th>
+        <th>Photo</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let film of displayedFilms">
+        <td>{{ film.titre }}</td>
+        <td>{{ film.realisateur || '-' }}</td>
+        <td>{{ film.duree | number: '1.2-2' }}</td>
+        <td>{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</td>
+        <td>
+          <nz-tag nzColor="processing">{{ film.categorieId }}</nz-tag>
+        </td>
+        <td>{{ film.photo || '-' }}</td>
+        <td>
+          <button nz-button nzType="link" (click)="openDetails(film)">Détails</button>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && displayedFilms.length === 0">
+        <td colspan="7" class="empty-cell">Aucun film trouvé.</td>
+      </tr>
+    </tbody>
+  </nz-table>
+
+  <div class="pagination-wrap" *ngIf="total > pageSize">
+    <nz-pagination
+      [nzPageIndex]="pageIndex"
+      [nzPageSize]="pageSize"
+      [nzTotal]="total"
+      (nzPageIndexChange)="onPageIndexChange($event)"
+    ></nz-pagination>
+  </div>
+</nz-spin>
+
+<nz-modal
+  [nzVisible]="detailsVisible"
+  nzTitle="Détails du film"
+  [nzFooter]="null"
+  (nzOnCancel)="closeDetails()"
+>
+  <ng-container *ngIf="selectedFilm as film">
+    <p><strong>Titre:</strong> {{ film.titre }}</p>
+    <p><strong>Réalisateur:</strong> {{ film.realisateur || '-' }}</p>
+    <p><strong>Durée:</strong> {{ film.duree | number: '1.2-2' }} h</p>
+    <p><strong>Date sortie:</strong> {{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy HH:mm') : '-' }}</p>
+    <p><strong>Catégorie:</strong> {{ film.categorieId }}</p>
+    <p><strong>Photo:</strong> {{ film.photo || '-' }}</p>
+    <p><strong>Description:</strong> {{ film.description || 'Aucune description.' }}</p>
+  </ng-container>
+</nz-modal>

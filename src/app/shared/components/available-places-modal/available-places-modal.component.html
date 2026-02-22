@@ -1,0 +1,45 @@
+<nz-modal
+  [nzVisible]="visible"
+  nzTitle="Places disponibles"
+  [nzWidth]="820"
+  [nzFooter]="null"
+  (nzOnCancel)="close()"
+>
+  <nz-spin [nzSpinning]="loading">
+    <nz-table [nzData]="places" [nzFrontPagination]="false" [nzShowPagination]="false">
+      <thead>
+        <tr>
+          <th>Place ID</th>
+          <th>Numéro</th>
+          <th>Salle ID</th>
+          <th>Salle</th>
+          <th *ngIf="selectable">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let place of places">
+          <td>{{ place.placeId }}</td>
+          <td>{{ place.numero }}</td>
+          <td>{{ place.salleId }}</td>
+          <td>{{ place.salleName }}</td>
+          <td *ngIf="selectable">
+            <button nz-button nzType="link" (click)="selectPlace(place)">Sélectionner</button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!loading && places.length === 0">
+          <td [attr.colspan]="selectable ? 5 : 4" class="empty-cell">Aucune place disponible.</td>
+        </tr>
+      </tbody>
+    </nz-table>
+
+    <div class="pagination-wrap" *ngIf="total > pageSize">
+      <nz-pagination
+        [nzPageIndex]="pageIndex"
+        [nzPageSize]="pageSize"
+        [nzTotal]="total"
+        (nzPageIndexChange)="onPageChange($event)"
+      ></nz-pagination>
+    </div>
+  </nz-spin>
+</nz-modal>
