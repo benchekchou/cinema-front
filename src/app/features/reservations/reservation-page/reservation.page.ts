@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -63,7 +63,8 @@ const atLeastOneFilterValidator: ValidatorFn = (control: AbstractControl): Valid
     AvailablePlacesModalComponent
   ],
   templateUrl: './reservation.page.html',
-  styleUrls: ['./reservation.page.css']
+  styleUrls: ['./reservation.page.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ReservationPageComponent {
   currentStep = 0;
@@ -104,10 +105,15 @@ export class ReservationPageComponent {
     private readonly projectionsApi: ProjectionsApiService,
     private readonly reservationsApi: ReservationsApiService,
     private readonly authService: AuthService,
-    private readonly message: NzMessageService
+    private readonly message: NzMessageService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
-  // ── Step navigation ──
+  trackByProjectionId(_index: number, item: ProjectionSearchResponse): number {
+    return item.projectionId;
+  }
+
+  // -- Step navigation --
 
   nextStep(): void {
     if (this.currentStep < 3) {
@@ -121,7 +127,7 @@ export class ReservationPageComponent {
     }
   }
 
-  // ── Step 0: Search projections ──
+  // -- Step 0: Search projections --
 
   searchProjections(resetPage = false): void {
     if (this.projectionSearchForm.invalid) {
@@ -150,12 +156,14 @@ export class ReservationPageComponent {
       .pipe(
         finalize(() => {
           this.searchingProjections = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((response) => {
         this.projections = response.content;
         this.projectionTotal = response.totalElements;
+        this.cdr.markForCheck();
       });
   }
 
@@ -167,15 +175,15 @@ export class ReservationPageComponent {
   chooseProjection(projection: ProjectionSearchResponse): void {
     this.selectedProjection = projection;
     this.selectedPlace = null;
-    this.message.info(`Projection "${projection.filmTitre}" sélectionnée.`);
+    this.message.info(`Projection "${projection.filmTitre}" selectionnee.`);
     this.currentStep = 1;
   }
 
-  // ── Step 1: Select place ──
+  // -- Step 1: Select place --
 
   openPlacesModal(): void {
     if (!this.selectedProjection) {
-      this.message.warning('Sélectionnez une projection d\'abord.');
+      this.message.warning('Selectionnez une projection d\'abord.');
       return;
     }
     this.placesModalVisible = true;
@@ -183,15 +191,17 @@ export class ReservationPageComponent {
 
   onPlacesModalVisibleChange(visible: boolean): void {
     this.placesModalVisible = visible;
+    this.cdr.markForCheck();
   }
 
   onPlaceSelected(place: AvailablePlace): void {
     this.selectedPlace = place;
-    this.message.success(`Place n°${place.numero} sélectionnée.`);
+    this.message.success(`Place n${place.numero} selectionnee.`);
     this.currentStep = 2;
+    this.cdr.markForCheck();
   }
 
-  // ── Step 2: Enter client name ──
+  // -- Step 2: Enter client name --
 
   proceedToConfirm(): void {
     if (this.reservationForm.invalid) {
@@ -200,14 +210,14 @@ export class ReservationPageComponent {
     }
 
     if (!this.authService.isAuthenticated()) {
-      this.message.warning('Veuillez vous connecter pour finaliser la réservation.');
+      this.message.warning('Veuillez vous connecter pour finaliser la reservation.');
       return;
     }
 
     this.currentStep = 3;
   }
 
-  // ── Step 3: Confirm ──
+  // -- Step 3: Confirm --
 
   submitReservation(): void {
     if (!this.selectedProjection || !this.selectedPlace) {
@@ -228,12 +238,14 @@ export class ReservationPageComponent {
       .pipe(
         finalize(() => {
           this.reserving = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((response) => {
         this.reservationResult = response;
-        this.message.success('Réservation créée avec succès.');
+        this.message.success('Reservation creee avec succes.');
+        this.cdr.markForCheck();
       });
   }
 
@@ -245,7 +257,7 @@ export class ReservationPageComponent {
     const code = String(this.reservationResult.codePayement);
     if (navigator.clipboard) {
       void navigator.clipboard.writeText(code);
-      this.message.success('Code de paiement copié.');
+      this.message.success('Code de paiement copie.');
       return;
     }
 

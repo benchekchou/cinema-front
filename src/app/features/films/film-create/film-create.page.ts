@@ -1,5 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs/operators';
@@ -34,7 +41,8 @@ import { FilmRequest, FilmResponse } from '../../../models/films.models';
     NzTableModule
   ],
   templateUrl: './film-create.page.html',
-  styleUrls: ['./film-create.page.css']
+  styleUrls: ['./film-create.page.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FilmCreatePageComponent implements OnInit {
   creating = false;
@@ -53,6 +61,7 @@ export class FilmCreatePageComponent implements OnInit {
   });
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
     private readonly fb: FormBuilder,
@@ -64,6 +73,10 @@ export class FilmCreatePageComponent implements OnInit {
     this.loadFilms();
   }
 
+  trackByFilmId(_index: number, film: FilmResponse): number {
+    return film.id;
+  }
+
   loadFilms(): void {
     this.loadingFilms = true;
 
@@ -72,11 +85,13 @@ export class FilmCreatePageComponent implements OnInit {
       .pipe(
         finalize(() => {
           this.loadingFilms = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((films) => {
         this.films = films;
+        this.cdr.markForCheck();
       });
   }
 
@@ -103,6 +118,7 @@ export class FilmCreatePageComponent implements OnInit {
       .pipe(
         finalize(() => {
           this.creating = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )

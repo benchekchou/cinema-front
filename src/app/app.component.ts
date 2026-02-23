@@ -1,8 +1,10 @@
 import { AsyncPipe, NgIf } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzDividerModule } from 'ng-zorro-antd/divider';
+import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
@@ -21,6 +23,8 @@ import { AuthService } from './core/services/auth.service';
     RouterLinkActive,
     RouterOutlet,
     NzButtonModule,
+    NzDividerModule,
+    NzDropDownModule,
     NzIconModule,
     NzLayoutModule,
     NzMenuModule,
@@ -28,14 +32,15 @@ import { AuthService } from './core/services/auth.service';
     NzToolTipModule
   ],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  styleUrls: ['./app.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent {
   isCollapsed = false;
 
   readonly currentUser$ = this.authService.currentUser$;
-  readonly isAdmin$ = this.authService.currentUser$.pipe(map((u) => u?.role === 'ROLE_ADMIN'));
-  readonly isLoggedIn$ = this.authService.currentUser$.pipe(map((u) => !!u));
+  readonly isAdmin$ = this.currentUser$.pipe(map((u) => u?.role === 'ROLE_ADMIN'));
+  readonly isLoggedIn$ = this.currentUser$.pipe(map((u) => !!u));
 
   constructor(
     private readonly authService: AuthService,
@@ -52,5 +57,9 @@ export class AppComponent {
     } else {
       void this.router.navigate(['/login'], { queryParams: { redirect: '/reservations' } });
     }
+  }
+
+  getUserInitial(email: string): string {
+    return email.charAt(0).toUpperCase();
   }
 }

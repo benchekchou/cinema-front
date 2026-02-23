@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, shareReplay, tap } from 'rxjs';
+import { BehaviorSubject, Observable, map, shareReplay, tap } from 'rxjs';
 
 import { AuthApiService } from '../../api/auth-api.service';
 import { AuthSession, LoginRequest, LoginResponse, RegisterRequest } from '../../models/auth.models';
@@ -16,6 +16,16 @@ export class AuthService {
   readonly currentUser$ = this.sessionSubject
     .asObservable()
     .pipe(shareReplay({ bufferSize: 1, refCount: true }));
+
+  /** Emits `true` when the user has a valid (non-expired) session. */
+  readonly isLoggedIn$: Observable<boolean> = this.currentUser$.pipe(
+    map((session) => session !== null)
+  );
+
+  /** Emits `true` when the current user holds the ADMIN role. */
+  readonly isAdmin$: Observable<boolean> = this.currentUser$.pipe(
+    map((session) => session?.role === 'ROLE_ADMIN')
+  );
 
   constructor(
     private readonly authApi: AuthApiService,
@@ -53,6 +63,27 @@ export class AuthService {
 
   getTokenType(): string {
     return this.getValidSession()?.tokenType ?? 'Bearer';
+  }
+
+  /**
+   * Validate that a redirect URL is a safe, relative path to prevent open-redirect attacks.
+   * Returns the URL unchanged when it starts with `/` and does not start with `//`.
+   * Returns `'/'` for any invalid or absolute URL.
+   */
+  safeRedirectUrl(url: string): string {
+    if (!url || typeof url !== 'string') {
+      return '/';
+    }
+
+    const trimmed = url.trim();
+
+    // Must start with exactly one slash (relative path).
+    // Reject protocol-relative URLs (//evil.com) and absolute URLs (http://, javascript:, etc.)
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+      return trimmed;
+    }
+
+    return '/';
   }
 
   private storeSession(response: LoginResponse): void {

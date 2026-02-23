@@ -1,17 +1,61 @@
+/* ===== FORM LAYOUT ===== */
+.ticket-form {
+  padding: var(--space-2) 0;
+}
+
+/* ===== GRID ===== */
 .ticket-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(170px, 1fr));
-  gap: 10px;
+  gap: var(--space-4);
 }
 
+/* ===== SWITCH ===== */
+.switch-item {
+  margin-top: var(--space-2);
+}
+
+/* ===== FORM ACTIONS ===== */
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-color-light);
 }
 
-@media (max-width: 768px) {
+.cancel-btn {
+  transition: all var(--transition-fast);
+  border-radius: var(--radius-sm);
+}
+
+.cancel-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.submit-btn {
+  min-width: 140px;
+  transition: all var(--transition-base);
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
   .ticket-grid {
     grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions button {
+    width: 100%;
   }
 }

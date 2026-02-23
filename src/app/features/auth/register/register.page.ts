@@ -1,11 +1,13 @@
 import { NgIf } from '@angular/common';
-import { Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzFormModule } from 'ng-zorro-antd/form';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { finalize } from 'rxjs';
@@ -27,13 +29,16 @@ const matchingPasswordsValidator: ValidatorFn = (control: AbstractControl): Vali
     NgIf,
     ReactiveFormsModule,
     RouterLink,
+    NzButtonModule,
     NzCardModule,
+    NzDividerModule,
     NzFormModule,
-    NzInputModule,
-    NzButtonModule
+    NzIconModule,
+    NzInputModule
   ],
   templateUrl: './register.page.html',
-  styleUrls: ['./register.page.css']
+  styleUrls: ['./register.page.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RegisterPageComponent {
   loading = false;
@@ -51,6 +56,7 @@ export class RegisterPageComponent {
   );
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
     private readonly fb: FormBuilder,
@@ -67,6 +73,7 @@ export class RegisterPageComponent {
     }
 
     this.loading = true;
+    this.cdr.markForCheck();
     const { email, password } = this.form.getRawValue();
 
     this.authService
@@ -74,12 +81,14 @@ export class RegisterPageComponent {
       .pipe(
         finalize(() => {
           this.loading = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
         this.message.success('Compte créé avec succès');
-        const redirectTo = this.route.snapshot.queryParamMap.get('redirect') ?? '/';
+        const raw = this.route.snapshot.queryParamMap.get('redirect') ?? '/';
+        const redirectTo = this.authService.safeRedirectUrl(raw);
         void this.router.navigateByUrl(redirectTo);
       });
   }

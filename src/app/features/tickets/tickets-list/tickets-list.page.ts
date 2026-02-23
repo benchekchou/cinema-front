@@ -1,5 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -30,7 +37,8 @@ import { TicketFormComponent } from '../ticket-form/ticket-form.component';
     TicketFormComponent
   ],
   templateUrl: './tickets-list.page.html',
-  styleUrls: ['./tickets-list.page.css']
+  styleUrls: ['./tickets-list.page.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TicketsListPageComponent implements OnInit {
   loading = false;
@@ -45,6 +53,7 @@ export class TicketsListPageComponent implements OnInit {
   formMode: 'create' | 'edit' = 'create';
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
     private readonly ticketsApi: TicketsApiService,
@@ -55,6 +64,10 @@ export class TicketsListPageComponent implements OnInit {
     this.loadTickets();
   }
 
+  trackByTicketId(_index: number, ticket: TicketDTO): number | undefined {
+    return ticket.id;
+  }
+
   loadTickets(): void {
     this.loading = true;
 
@@ -63,11 +76,13 @@ export class TicketsListPageComponent implements OnInit {
       .pipe(
         finalize(() => {
           this.loading = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((tickets) => {
         this.tickets = tickets;
+        this.cdr.markForCheck();
       });
   }
 
@@ -91,6 +106,7 @@ export class TicketsListPageComponent implements OnInit {
       .subscribe((ticketDetails) => {
         this.selectedTicket = ticketDetails;
         this.formVisible = true;
+        this.cdr.markForCheck();
       });
   }
 
@@ -107,6 +123,7 @@ export class TicketsListPageComponent implements OnInit {
       .subscribe((ticketDetails) => {
         this.selectedTicket = ticketDetails;
         this.drawerVisible = true;
+        this.cdr.markForCheck();
       });
   }
 
@@ -134,6 +151,7 @@ export class TicketsListPageComponent implements OnInit {
       .pipe(
         finalize(() => {
           this.formLoading = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )

@@ -1,72 +1,193 @@
 <nz-layout class="app-layout">
+  <!-- ========== HEADER ========== -->
   <nz-header class="app-header">
-    <div class="brand" routerLink="/">Cinema Front</div>
+    <div class="header-left">
+      <span class="brand" routerLink="/">
+        <span nz-icon nzType="play-circle" nzTheme="fill" class="brand-icon"></span>
+        <span class="brand-name">Cin&eacute;Max</span>
+      </span>
+    </div>
 
-    <div class="header-actions" *ngIf="currentUser$ | async as user; else guestActions">
-      <nz-tag nzColor="blue">{{ user.email }}</nz-tag>
-      <nz-tag [nzColor]="user.role === 'ROLE_ADMIN' ? 'gold' : 'cyan'">{{ user.role }}</nz-tag>
-      <button nz-button nzType="default" (click)="logout()">Déconnexion</button>
+    <div class="header-right" *ngIf="currentUser$ | async as user; else guestActions">
+      <a
+        nz-dropdown
+        [nzDropdownMenu]="userMenu"
+        nzTrigger="click"
+        class="user-trigger"
+      >
+        <span class="user-avatar">{{ getUserInitial(user.email) }}</span>
+      </a>
+      <nz-dropdown-menu #userMenu="nzDropdownMenu">
+        <ul nz-menu class="user-dropdown">
+          <li nz-menu-item disabled class="dropdown-user-info">
+            <span nz-icon nzType="mail" nzTheme="outline"></span>
+            <span>{{ user.email }}</span>
+          </li>
+          <li nz-menu-item disabled class="dropdown-user-info">
+            <nz-tag [nzColor]="user.role === 'ROLE_ADMIN' ? 'gold' : 'geekblue'" class="role-badge">
+              {{ user.role === 'ROLE_ADMIN' ? 'Admin' : 'Utilisateur' }}
+            </nz-tag>
+          </li>
+          <li nz-menu-divider></li>
+          <li nz-menu-item (click)="logout()" class="dropdown-logout">
+            <span nz-icon nzType="logout" nzTheme="outline"></span>
+            <span>D&eacute;connexion</span>
+          </li>
+        </ul>
+      </nz-dropdown-menu>
     </div>
 
     <ng-template #guestActions>
-      <div class="header-actions">
-        <a nz-button nzType="default" routerLink="/login">Connexion</a>
-        <a nz-button nzType="primary" routerLink="/register">Inscription</a>
+      <div class="header-right">
+        <a nz-button nzType="default" nzSize="small" nzGhost routerLink="/login" class="header-btn">
+          Connexion
+        </a>
+        <a nz-button nzType="primary" nzSize="small" routerLink="/register" class="header-btn">
+          Inscription
+        </a>
       </div>
     </ng-template>
   </nz-header>
 
-  <nz-layout>
+  <!-- ========== BODY ========== -->
+  <nz-layout class="app-body">
+    <!-- ===== SIDEBAR ===== -->
     <nz-sider
       nzCollapsible
       [nzCollapsedWidth]="64"
+      [nzWidth]="240"
       [nzBreakpoint]="'lg'"
       [(nzCollapsed)]="isCollapsed"
       class="app-sider"
     >
-      <ul nz-menu nzTheme="dark" nzMode="inline">
-        <li nz-menu-item routerLink="/" routerLinkActive="ant-menu-item-selected" [routerLinkActiveOptions]="{ exact: true }">
-          Accueil
+      <ul nz-menu nzTheme="dark" nzMode="inline" class="sider-menu">
+        <!-- Public items -->
+        <li
+          nz-menu-item
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          nz-tooltip
+          [nzTooltipTitle]="isCollapsed ? 'Accueil' : ''"
+        >
+          <span nz-icon nzType="home" nzTheme="outline"></span>
+          <span>Accueil</span>
         </li>
 
-        <!-- Public menu items always visible -->
-        <li nz-menu-item routerLink="/films" routerLinkActive="ant-menu-item-selected">Films</li>
-        <li nz-menu-item routerLink="/films/search" routerLinkActive="ant-menu-item-selected">Films par catégorie</li>
-        <li nz-menu-item routerLink="/projections" routerLinkActive="ant-menu-item-selected">Projections</li>
+        <li
+          nz-menu-item
+          routerLink="/films"
+          routerLinkActive="active"
+          nz-tooltip
+          [nzTooltipTitle]="isCollapsed ? 'Films' : ''"
+        >
+          <span nz-icon nzType="video-camera" nzTheme="outline"></span>
+          <span>Films</span>
+        </li>
 
-        <!-- Reservation: auth-gated navigation -->
+        <li
+          nz-menu-item
+          routerLink="/films/search"
+          routerLinkActive="active"
+          nz-tooltip
+          [nzTooltipTitle]="isCollapsed ? 'Films par cat&eacute;gorie' : ''"
+        >
+          <span nz-icon nzType="search" nzTheme="outline"></span>
+          <span>Films par cat&eacute;gorie</span>
+        </li>
+
+        <li
+          nz-menu-item
+          routerLink="/projections"
+          routerLinkActive="active"
+          nz-tooltip
+          [nzTooltipTitle]="isCollapsed ? 'Projections' : ''"
+        >
+          <span nz-icon nzType="play-circle" nzTheme="outline"></span>
+          <span>Projections</span>
+        </li>
+
+        <!-- Reservation: auth-gated -->
         <li
           *ngIf="isLoggedIn$ | async; else reservationLocked"
           nz-menu-item
           routerLink="/reservations"
-          routerLinkActive="ant-menu-item-selected"
+          routerLinkActive="active"
+          nz-tooltip
+          [nzTooltipTitle]="isCollapsed ? 'R&eacute;servation' : ''"
         >
-          Réservation
+          <span nz-icon nzType="book" nzTheme="outline"></span>
+          <span>R&eacute;servation</span>
         </li>
         <ng-template #reservationLocked>
-          <li nz-menu-item (click)="navigateReservation()" nz-tooltip nzTooltipTitle="Connexion requise">
-            Réservation <span nz-icon nzType="lock" nzTheme="outline" class="lock-icon"></span>
+          <li
+            nz-menu-item
+            (click)="navigateReservation()"
+            nz-tooltip
+            nzTooltipTitle="Connexion requise"
+          >
+            <span nz-icon nzType="book" nzTheme="outline"></span>
+            <span>R&eacute;servation</span>
+            <span nz-icon nzType="lock" nzTheme="outline" class="lock-icon"></span>
           </li>
         </ng-template>
 
-        <!-- Admin section: only visible for ROLE_ADMIN -->
+        <!-- Admin section -->
         <ng-container *ngIf="isAdmin$ | async">
           <li nz-menu-group nzTitle="Administration">
             <ul>
-              <li nz-menu-item routerLink="/admin/films" routerLinkActive="ant-menu-item-selected">Admin Films</li>
-              <li nz-menu-item routerLink="/admin/tickets" routerLinkActive="ant-menu-item-selected">Tickets</li>
+              <li
+                nz-menu-item
+                routerLink="/admin/films"
+                routerLinkActive="active"
+                nz-tooltip
+                [nzTooltipTitle]="isCollapsed ? 'Gestion Films' : ''"
+              >
+                <span nz-icon nzType="setting" nzTheme="outline"></span>
+                <span>Gestion Films</span>
+              </li>
+              <li
+                nz-menu-item
+                routerLink="/admin/tickets"
+                routerLinkActive="active"
+                nz-tooltip
+                [nzTooltipTitle]="isCollapsed ? 'Tickets' : ''"
+              >
+                <span nz-icon nzType="audit" nzTheme="outline"></span>
+                <span>Tickets</span>
+              </li>
             </ul>
           </li>
         </ng-container>
 
-        <!-- Login/Register shown only when logged out -->
+        <!-- Divider + Auth items for guests -->
         <ng-container *ngIf="!(isLoggedIn$ | async)">
-          <li nz-menu-item routerLink="/login" routerLinkActive="ant-menu-item-selected">Connexion</li>
-          <li nz-menu-item routerLink="/register" routerLinkActive="ant-menu-item-selected">Inscription</li>
+          <li class="menu-divider"></li>
+          <li
+            nz-menu-item
+            routerLink="/login"
+            routerLinkActive="active"
+            nz-tooltip
+            [nzTooltipTitle]="isCollapsed ? 'Connexion' : ''"
+          >
+            <span nz-icon nzType="login" nzTheme="outline"></span>
+            <span>Connexion</span>
+          </li>
+          <li
+            nz-menu-item
+            routerLink="/register"
+            routerLinkActive="active"
+            nz-tooltip
+            [nzTooltipTitle]="isCollapsed ? 'Inscription' : ''"
+          >
+            <span nz-icon nzType="user-add" nzTheme="outline"></span>
+            <span>Inscription</span>
+          </li>
         </ng-container>
       </ul>
     </nz-sider>
 
+    <!-- ===== CONTENT ===== -->
     <nz-content class="app-content">
       <div class="content-wrapper">
         <router-outlet></router-outlet>

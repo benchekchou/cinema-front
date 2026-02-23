@@ -5,41 +5,55 @@
   [nzFooter]="null"
   (nzOnCancel)="close()"
 >
-  <nz-spin [nzSpinning]="loading">
-    <nz-table [nzData]="places" [nzFrontPagination]="false" [nzShowPagination]="false">
-      <thead>
-        <tr>
-          <th>Place ID</th>
-          <th>Numéro</th>
-          <th>Salle ID</th>
-          <th>Salle</th>
-          <th *ngIf="selectable">Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let place of places">
-          <td>{{ place.placeId }}</td>
-          <td>{{ place.numero }}</td>
-          <td>{{ place.salleId }}</td>
-          <td>{{ place.salleName }}</td>
-          <td *ngIf="selectable">
-            <button nz-button nzType="link" (click)="selectPlace(place)">Sélectionner</button>
-          </td>
-        </tr>
+  <ng-container *nzModalContent>
+    <nz-spin [nzSpinning]="loading">
+      <nz-table
+        [nzData]="places"
+        [nzFrontPagination]="false"
+        [nzShowPagination]="false"
+        class="places-table"
+      >
+        <thead>
+          <tr>
+            <th>Place ID</th>
+            <th>Numéro</th>
+            <th>Salle ID</th>
+            <th>Salle</th>
+            <th *ngIf="selectable">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let place of places; trackBy: trackByPlaceId">
+            <td class="id-cell">{{ place.placeId }}</td>
+            <td class="numero-cell">{{ place.numero }}</td>
+            <td class="id-cell">{{ place.salleId }}</td>
+            <td class="salle-cell">{{ place.salleName }}</td>
+            <td *ngIf="selectable">
+              <button
+                nz-button
+                nzType="link"
+                (click)="selectPlace(place)"
+                class="select-link"
+              >
+                Sélectionner
+              </button>
+            </td>
+          </tr>
 
-        <tr *ngIf="!loading && places.length === 0">
-          <td [attr.colspan]="selectable ? 5 : 4" class="empty-cell">Aucune place disponible.</td>
-        </tr>
-      </tbody>
-    </nz-table>
+          <tr *ngIf="!loading && places.length === 0">
+            <td [attr.colspan]="selectable ? 5 : 4" class="empty-cell">Aucune place disponible.</td>
+          </tr>
+        </tbody>
+      </nz-table>
 
-    <div class="pagination-wrap" *ngIf="total > pageSize">
-      <nz-pagination
-        [nzPageIndex]="pageIndex"
-        [nzPageSize]="pageSize"
-        [nzTotal]="total"
-        (nzPageIndexChange)="onPageChange($event)"
-      ></nz-pagination>
-    </div>
-  </nz-spin>
+      <div class="pagination-wrap" *ngIf="total > pageSize">
+        <nz-pagination
+          [nzPageIndex]="pageIndex"
+          [nzPageSize]="pageSize"
+          [nzTotal]="total"
+          (nzPageIndexChange)="onPageChange($event)"
+        ></nz-pagination>
+      </div>
+    </nz-spin>
+  </ng-container>
 </nz-modal>

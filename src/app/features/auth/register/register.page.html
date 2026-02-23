@@ -1,24 +1,48 @@
 <div class="auth-wrapper">
-  <nz-card nzTitle="Inscription" class="auth-card">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-icon-container">
+        <span nz-icon nzType="user-add" nzTheme="outline" class="auth-icon"></span>
+      </div>
+      <h1 class="auth-title">Créer un compte</h1>
+      <p class="auth-subtitle">Rejoignez-nous pour réserver vos places</p>
+    </div>
+
     <form nz-form [formGroup]="form" nzLayout="vertical" (ngSubmit)="submit()">
       <nz-form-item>
         <nz-form-label nzRequired>Email</nz-form-label>
         <nz-form-control nzErrorTip="Email invalide">
-          <input nz-input type="email" formControlName="email" placeholder="new.client@cinema.local" />
+          <nz-input-group nzSize="large" [nzPrefix]="mailIconTpl">
+            <input nz-input type="email" formControlName="email" placeholder="vous@exemple.com" />
+          </nz-input-group>
+          <ng-template #mailIconTpl>
+            <span nz-icon nzType="mail" nzTheme="outline" class="input-prefix-icon"></span>
+          </ng-template>
         </nz-form-control>
       </nz-form-item>
 
       <nz-form-item>
         <nz-form-label nzRequired>Mot de passe</nz-form-label>
         <nz-form-control nzErrorTip="Min 8 chars, majuscule, minuscule et chiffre requis">
-          <input nz-input type="password" formControlName="password" placeholder="Client1234" />
+          <nz-input-group nzSize="large" [nzPrefix]="lockIconTpl">
+            <input nz-input type="password" formControlName="password" placeholder="********" />
+          </nz-input-group>
+          <ng-template #lockIconTpl>
+            <span nz-icon nzType="lock" nzTheme="outline" class="input-prefix-icon"></span>
+          </ng-template>
         </nz-form-control>
+        <p class="password-hint">Min. 8 caractères, majuscule, minuscule et chiffre</p>
       </nz-form-item>
 
       <nz-form-item>
         <nz-form-label nzRequired>Confirmer le mot de passe</nz-form-label>
         <nz-form-control [nzErrorTip]="passwordMismatchTpl">
-          <input nz-input type="password" formControlName="confirmPassword" placeholder="Client1234" />
+          <nz-input-group nzSize="large" [nzPrefix]="lockConfirmIconTpl">
+            <input nz-input type="password" formControlName="confirmPassword" placeholder="********" />
+          </nz-input-group>
+          <ng-template #lockConfirmIconTpl>
+            <span nz-icon nzType="lock" nzTheme="outline" class="input-prefix-icon"></span>
+          </ng-template>
         </nz-form-control>
       </nz-form-item>
 
@@ -30,14 +54,20 @@
         Confirmation requise
       </ng-template>
 
-      <button nz-button nzType="primary" class="full-width" [nzLoading]="loading">
+      <button nz-button nzType="primary" nzSize="large" nzBlock [nzLoading]="loading">
         Créer mon compte
       </button>
     </form>
 
+    <nz-divider nzText="ou"></nz-divider>
+
     <div class="auth-footer">
-      Déjà inscrit ?
-      <a routerLink="/login" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') || '' }">Se connecter</a>
+      <span class="auth-footer-text">Déjà inscrit ?</span>
+      <a
+        class="auth-footer-link"
+        routerLink="/login"
+        [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') || '' }"
+      >Se connecter</a>
     </div>
-  </nz-card>
+  </div>
 </div>

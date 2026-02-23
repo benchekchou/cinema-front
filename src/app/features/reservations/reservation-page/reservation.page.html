@@ -1,33 +1,39 @@
-<div class="reservation-layout">
-  <nz-steps [nzCurrent]="currentStep" class="wizard-steps">
-    <nz-step nzTitle="Choisir projection"></nz-step>
-    <nz-step nzTitle="Sélectionner place"></nz-step>
-    <nz-step nzTitle="Informations client"></nz-step>
-    <nz-step nzTitle="Confirmer"></nz-step>
-  </nz-steps>
+<div class="fade-in reservation-layout">
+  <h2 class="page-title">Reservation</h2>
 
-  <!-- ── Step 0: Search and choose projection ── -->
+  <div class="wizard-steps-container">
+    <nz-steps [nzCurrent]="currentStep" class="wizard-steps">
+      <nz-step nzTitle="Choisir projection" nzDescription="Rechercher et selectionner"></nz-step>
+      <nz-step nzTitle="Selectionner place" nzDescription="Choisir votre siege"></nz-step>
+      <nz-step nzTitle="Informations client" nzDescription="Saisir vos coordonnees"></nz-step>
+      <nz-step nzTitle="Confirmer" nzDescription="Valider la reservation"></nz-step>
+    </nz-steps>
+  </div>
+
+  <!-- Step 0: Search and choose projection -->
   <nz-card *ngIf="currentStep === 0" nzTitle="Rechercher et choisir une projection">
     <form nz-form nzLayout="vertical" [formGroup]="projectionSearchForm" (ngSubmit)="searchProjections(true)">
       <div class="search-grid">
         <nz-form-item>
           <nz-form-label>Ville ID</nz-form-label>
           <nz-form-control>
-            <nz-input-number formControlName="villeId" [nzMin]="1"></nz-input-number>
+            <nz-input-number formControlName="villeId" [nzMin]="1" [nzPlaceHolder]="'Ex: 1'"></nz-input-number>
           </nz-form-control>
+          <span class="field-hint">Identifiant de la ville</span>
         </nz-form-item>
 
         <nz-form-item>
           <nz-form-label>Cinema ID</nz-form-label>
           <nz-form-control>
-            <nz-input-number formControlName="cinemaId" [nzMin]="1"></nz-input-number>
+            <nz-input-number formControlName="cinemaId" [nzMin]="1" [nzPlaceHolder]="'Ex: 1'"></nz-input-number>
           </nz-form-control>
+          <span class="field-hint">Identifiant du cinema</span>
         </nz-form-item>
 
         <nz-form-item>
           <nz-form-label>Date</nz-form-label>
           <nz-form-control>
-            <nz-date-picker formControlName="date"></nz-date-picker>
+            <nz-date-picker formControlName="date" nzPlaceHolder="Choisir une date"></nz-date-picker>
           </nz-form-control>
         </nz-form-item>
 
@@ -53,8 +59,8 @@
           <nz-form-label>Ordre</nz-form-label>
           <nz-form-control>
             <nz-select formControlName="sortDirection">
-              <nz-option nzLabel="Asc" nzValue="asc"></nz-option>
-              <nz-option nzLabel="Desc" nzValue="desc"></nz-option>
+              <nz-option nzLabel="Ascendant" nzValue="asc"></nz-option>
+              <nz-option nzLabel="Descendant" nzValue="desc"></nz-option>
             </nz-select>
           </nz-form-control>
         </nz-form-item>
@@ -62,7 +68,7 @@
 
       <div class="search-footer">
         <button nz-button nzType="primary" [nzLoading]="searchingProjections">Rechercher</button>
-        <span class="hint" *ngIf="projectionSearchForm.errors?.['atLeastOneFilter'] && (projectionSearchForm.touched || projectionSearchForm.dirty)">
+        <span class="filter-hint" *ngIf="projectionSearchForm.errors?.['atLeastOneFilter'] && (projectionSearchForm.touched || projectionSearchForm.dirty)">
           Saisissez au moins un filtre (ville, cinema ou date).
         </span>
       </div>
@@ -81,19 +87,30 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let projection of projections">
-            <td>{{ projection.filmTitre }}</td>
+          <tr *ngFor="let projection of projections; trackBy: trackByProjectionId" class="projection-row">
+            <td>
+              <span class="film-title">{{ projection.filmTitre }}</span>
+            </td>
             <td>{{ projection.villeNom }}</td>
             <td>{{ projection.cinemaNom }}</td>
-            <td>{{ projection.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</td>
-            <td>{{ projection.prix | number: '1.2-2' }}</td>
             <td>
-              <button nz-button nzType="link" (click)="chooseProjection(projection)">Choisir</button>
+              <span class="date-value">{{ projection.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </td>
+            <td>
+              <span class="price-badge">{{ projection.prix | number: '1.2-2' }} MAD</span>
+            </td>
+            <td>
+              <button nz-button nzType="primary" nzSize="small" (click)="chooseProjection(projection)">Choisir</button>
             </td>
           </tr>
 
           <tr *ngIf="!searchingProjections && projections.length === 0">
-            <td colspan="6" class="empty-cell">Aucune projection trouvée.</td>
+            <td colspan="6" class="empty-cell">
+              <div class="empty-state">
+                <span class="empty-icon">&#128269;</span>
+                <span class="empty-text">Aucune projection trouvee.</span>
+              </div>
+            </td>
           </tr>
         </tbody>
       </nz-table>
@@ -109,40 +126,65 @@
     </nz-spin>
   </nz-card>
 
-  <!-- ── Step 1: Select available place ── -->
-  <nz-card *ngIf="currentStep === 1" nzTitle="Sélectionner une place disponible">
-    <div class="selected-info" *ngIf="selectedProjection as proj">
-      <p><strong>Film:</strong> {{ proj.filmTitre }}</p>
-      <p><strong>Cinema:</strong> {{ proj.cinemaNom }} ({{ proj.villeNom }})</p>
-      <p><strong>Salle:</strong> {{ proj.salleNom }}</p>
-      <p><strong>Date:</strong> {{ proj.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</p>
-      <p><strong>Prix:</strong> {{ proj.prix | number: '1.2-2' }} MAD</p>
+  <!-- Step 1: Select available place -->
+  <nz-card *ngIf="currentStep === 1" nzTitle="Selectionner une place disponible">
+    <div class="selected-info-card" *ngIf="selectedProjection as proj">
+      <div class="info-card-header">
+        <span class="info-card-icon">&#127909;</span>
+        <span class="info-card-title">{{ proj.filmTitre }}</span>
+      </div>
+      <div class="info-card-grid">
+        <div class="info-item">
+          <span class="info-label">Cinema</span>
+          <span class="info-value">{{ proj.cinemaNom }} ({{ proj.villeNom }})</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Salle</span>
+          <span class="info-value">{{ proj.salleNom }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Date</span>
+          <span class="info-value">{{ proj.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Prix</span>
+          <span class="info-value price-highlight">{{ proj.prix | number: '1.2-2' }} MAD</span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="selectedPlace as place" class="selected-place-badge">
+      <nz-tag nzColor="green">Place selectionnee: n&deg;{{ place.numero }} (Salle: {{ place.salleName }})</nz-tag>
     </div>
 
     <div class="step-actions">
       <button nz-button (click)="prevStep()">Retour</button>
-      <button nz-button nzType="primary" (click)="openPlacesModal()">Voir et sélectionner une place</button>
+      <button nz-button nzType="primary" (click)="openPlacesModal()">Voir et selectionner une place</button>
       <button nz-button *ngIf="selectedPlace" nzType="default" (click)="nextStep()">
-        Continuer (Place n°{{ selectedPlace.numero }})
+        Continuer (Place n&deg;{{ selectedPlace.numero }})
       </button>
-    </div>
-
-    <div class="selected-info" *ngIf="selectedPlace as place" style="margin-top: 16px">
-      <nz-tag nzColor="green">Place sélectionnée: n°{{ place.numero }} (Salle: {{ place.salleName }})</nz-tag>
     </div>
   </nz-card>
 
-  <!-- ── Step 2: Enter client name ── -->
+  <!-- Step 2: Enter client name -->
   <nz-card *ngIf="currentStep === 2" nzTitle="Informations client">
-    <div class="selected-info" *ngIf="selectedProjection as proj">
-      <p><strong>Film:</strong> {{ proj.filmTitre }} - {{ proj.cinemaNom }}</p>
-      <p><strong>Place:</strong> n°{{ selectedPlace?.numero }} ({{ selectedPlace?.salleName }})</p>
+    <div class="selected-info-card compact" *ngIf="selectedProjection as proj">
+      <div class="info-card-header">
+        <span class="info-card-icon">&#127909;</span>
+        <span class="info-card-title">{{ proj.filmTitre }} - {{ proj.cinemaNom }}</span>
+      </div>
+      <div class="info-card-grid">
+        <div class="info-item">
+          <span class="info-label">Place</span>
+          <span class="info-value">n&deg;{{ selectedPlace?.numero }} ({{ selectedPlace?.salleName }})</span>
+        </div>
+      </div>
     </div>
 
     <form nz-form nzLayout="vertical" [formGroup]="reservationForm" (ngSubmit)="proceedToConfirm()">
       <nz-form-item>
         <nz-form-label nzRequired>Nom complet du client</nz-form-label>
-        <nz-form-control nzErrorTip="Nom client requis (max 255 caractères)">
+        <nz-form-control nzErrorTip="Nom client requis (max 255 caracteres)">
           <input nz-input formControlName="nomClient" placeholder="Hamza Benchekchou" />
         </nz-form-control>
       </nz-form-item>
@@ -154,45 +196,90 @@
     </form>
   </nz-card>
 
-  <!-- ── Step 3: Confirm and submit ── -->
-  <nz-card *ngIf="currentStep === 3" nzTitle="Confirmer la réservation">
+  <!-- Step 3: Confirm and submit -->
+  <nz-card *ngIf="currentStep === 3" nzTitle="Confirmer la reservation">
     <ng-container *ngIf="!reservationResult; else resultBlock">
       <div class="confirm-summary">
-        <p><strong>Film:</strong> {{ selectedProjection?.filmTitre }}</p>
-        <p><strong>Cinema:</strong> {{ selectedProjection?.cinemaNom }} ({{ selectedProjection?.villeNom }})</p>
-        <p><strong>Date:</strong> {{ selectedProjection?.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</p>
-        <p><strong>Salle:</strong> {{ selectedProjection?.salleNom }}</p>
-        <p><strong>Place:</strong> n°{{ selectedPlace?.numero }}</p>
-        <p><strong>Prix:</strong> {{ selectedProjection?.prix | number: '1.2-2' }} MAD</p>
-        <p><strong>Client:</strong> {{ reservationForm.value.nomClient }}</p>
+        <div class="confirm-header">Recapitulatif de la reservation</div>
+        <div class="confirm-grid">
+          <div class="confirm-item">
+            <span class="confirm-label">Film</span>
+            <span class="confirm-value">{{ selectedProjection?.filmTitre }}</span>
+          </div>
+          <div class="confirm-item">
+            <span class="confirm-label">Cinema</span>
+            <span class="confirm-value">{{ selectedProjection?.cinemaNom }} ({{ selectedProjection?.villeNom }})</span>
+          </div>
+          <div class="confirm-item">
+            <span class="confirm-label">Date</span>
+            <span class="confirm-value">{{ selectedProjection?.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="confirm-item">
+            <span class="confirm-label">Salle</span>
+            <span class="confirm-value">{{ selectedProjection?.salleNom }}</span>
+          </div>
+          <div class="confirm-item">
+            <span class="confirm-label">Place</span>
+            <span class="confirm-value">n&deg;{{ selectedPlace?.numero }}</span>
+          </div>
+          <div class="confirm-item">
+            <span class="confirm-label">Prix</span>
+            <span class="confirm-value price-highlight">{{ selectedProjection?.prix | number: '1.2-2' }} MAD</span>
+          </div>
+          <div class="confirm-item full-width">
+            <span class="confirm-label">Client</span>
+            <span class="confirm-value">{{ reservationForm.value.nomClient }}</span>
+          </div>
+        </div>
       </div>
 
       <div class="step-actions">
         <button nz-button (click)="prevStep()">Retour</button>
         <button nz-button nzType="primary" nzDanger [nzLoading]="reserving" (click)="submitReservation()">
-          Confirmer la réservation
+          Confirmer la reservation
         </button>
       </div>
     </ng-container>
 
     <ng-template #resultBlock>
-      <nz-result *ngIf="reservationResult as result" nzStatus="success" nzTitle="Réservation confirmée !">
+      <nz-result *ngIf="reservationResult as result" nzStatus="success" nzTitle="Reservation confirmee !">
         <div nz-result-content>
           <div class="result-details">
-            <p><strong>Ticket ID:</strong> {{ result.ticketId }}</p>
-            <p><strong>Film:</strong> {{ selectedProjection?.filmTitre }}</p>
-            <p><strong>Client:</strong> {{ result.nomClient }}</p>
-            <p><strong>Prix:</strong> {{ result.prix | number: '1.2-2' }} MAD</p>
-            <p>
-              <strong>Code paiement:</strong>
-              <nz-tag nzColor="success">{{ result.codePayement }}</nz-tag>
-              <button nz-button nzType="link" (click)="copyCodePayement()">Copier</button>
-            </p>
-            <p><strong>Réservée:</strong> {{ result.reservee ? 'Oui' : 'Non' }}</p>
+            <div class="result-grid">
+              <div class="result-item">
+                <span class="result-label">Ticket ID</span>
+                <span class="result-value">{{ result.ticketId }}</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Film</span>
+                <span class="result-value">{{ selectedProjection?.filmTitre }}</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Client</span>
+                <span class="result-value">{{ result.nomClient }}</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Prix</span>
+                <span class="result-value price-highlight">{{ result.prix | number: '1.2-2' }} MAD</span>
+              </div>
+              <div class="result-item full-width">
+                <span class="result-label">Code paiement</span>
+                <span class="result-value">
+                  <nz-tag nzColor="success">{{ result.codePayement }}</nz-tag>
+                  <button nz-button nzType="link" nzSize="small" (click)="copyCodePayement()">Copier</button>
+                </span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Reservee</span>
+                <span class="result-value">
+                  <nz-tag [nzColor]="result.reservee ? 'green' : 'default'">{{ result.reservee ? 'Oui' : 'Non' }}</nz-tag>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
         <div nz-result-extra>
-          <button nz-button nzType="primary" (click)="resetWizard()">Nouvelle réservation</button>
+          <button nz-button nzType="primary" (click)="resetWizard()">Nouvelle reservation</button>
         </div>
       </nz-result>
     </ng-template>

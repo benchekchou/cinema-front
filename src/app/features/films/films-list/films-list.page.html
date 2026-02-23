@@ -1,84 +1,192 @@
-<div class="page-header">
-  <h2>Catalogue des films</h2>
+<div class="films-page fade-in">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-content">
+      <h2 class="page-title">Catalogue des films</h2>
+      <p class="page-subtitle">Parcourez notre collection de films disponibles</p>
+    </div>
 
-  <div class="header-actions">
-    <input nz-input [formControl]="searchControl" placeholder="Rechercher par titre" class="search-input" />
-    <button nz-button (click)="loadFilms()" [nzLoading]="loading">Actualiser</button>
-    <a *ngIf="isAdmin$ | async" nz-button nzType="primary" routerLink="/admin/films">Gestion Admin</a>
+    <div class="header-actions">
+      <nz-input-group [nzPrefix]="searchIconTpl" class="search-input-group">
+        <input nz-input [formControl]="searchControl" placeholder="Rechercher par titre..." />
+      </nz-input-group>
+      <ng-template #searchIconTpl>
+        <span nz-icon nzType="search" nzTheme="outline" class="search-icon"></span>
+      </ng-template>
+
+      <button nz-button nzType="default" (click)="loadFilms()" [nzLoading]="loading" class="refresh-btn">
+        <span nz-icon nzType="reload" nzTheme="outline"></span>
+        Actualiser
+      </button>
+
+      <a *ngIf="isAdmin$ | async" nz-button nzType="primary" routerLink="/admin/films" class="admin-btn">
+        <span nz-icon nzType="setting" nzTheme="outline"></span>
+        Gestion Admin
+      </a>
+    </div>
   </div>
+
+  <!-- Auth Required Banner -->
+  <nz-result
+    *ngIf="authRequired"
+    nzStatus="info"
+    nzTitle="Authentification requise"
+    nzSubTitle="Connectez-vous pour accéder au catalogue de films"
+    class="auth-result"
+  >
+    <div nz-result-extra>
+      <a nz-button nzType="primary" routerLink="/login" [queryParams]="{ redirect: '/films' }">
+        <span nz-icon nzType="login" nzTheme="outline"></span>
+        Se connecter
+      </a>
+      <a nz-button nzType="default" routerLink="/register">
+        <span nz-icon nzType="user-add" nzTheme="outline"></span>
+        Créer un compte
+      </a>
+    </div>
+  </nz-result>
+
+  <!-- Films Table -->
+  <nz-spin [nzSpinning]="loading" *ngIf="!authRequired">
+    <div class="table-container">
+      <nz-table
+        [nzData]="displayedFilms"
+        [nzFrontPagination]="false"
+        [nzShowPagination]="false"
+        nzSize="middle"
+      >
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Réalisateur</th>
+            <th class="col-hide-mobile">Durée (h)</th>
+            <th class="col-hide-mobile">Date sortie</th>
+            <th>Catégorie</th>
+            <th class="col-hide-mobile">Photo</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let film of displayedFilms; trackBy: trackByFilmId" class="film-row">
+            <td>
+              <span class="film-title">{{ film.titre }}</span>
+            </td>
+            <td>
+              <span class="text-secondary">{{ film.realisateur || '-' }}</span>
+            </td>
+            <td class="col-hide-mobile">
+              <span class="text-secondary">{{ film.duree | number: '1.2-2' }}</span>
+            </td>
+            <td class="col-hide-mobile">
+              <span class="text-secondary">{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</span>
+            </td>
+            <td>
+              <nz-tag nzColor="processing">{{ film.categorieId }}</nz-tag>
+            </td>
+            <td class="col-hide-mobile">
+              <span class="text-secondary">{{ film.photo || '-' }}</span>
+            </td>
+            <td>
+              <button nz-button nzType="link" nzSize="small" (click)="openDetails(film)" class="details-btn">
+                <span nz-icon nzType="eye" nzTheme="outline"></span>
+                Détails
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && displayedFilms.length === 0" class="empty-state">
+        <nz-empty
+          nzNotFoundImage="simple"
+          [nzNotFoundContent]="emptyContentTpl"
+        ></nz-empty>
+        <ng-template #emptyContentTpl>
+          <span class="empty-text">Aucun film trouvé.</span>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-wrap" *ngIf="total > pageSize">
+      <nz-pagination
+        [nzPageIndex]="pageIndex"
+        [nzPageSize]="pageSize"
+        [nzTotal]="total"
+        (nzPageIndexChange)="onPageIndexChange($event)"
+        nzShowQuickJumper
+      ></nz-pagination>
+    </div>
+  </nz-spin>
 </div>
 
-<nz-alert
-  *ngIf="authRequired"
-  nzType="info"
-  nzShowIcon
-  nzMessage="Connectez-vous pour accéder à cette fonctionnalité"
-  [nzDescription]="authBannerTpl"
-  class="auth-banner"
-></nz-alert>
-<ng-template #authBannerTpl>
-  <div class="auth-banner-actions">
-    <a nz-button nzType="primary" nzSize="small" routerLink="/login" [queryParams]="{ redirect: '/films' }">Se connecter</a>
-    <a nz-button nzSize="small" routerLink="/register">Créer un compte</a>
-  </div>
-</ng-template>
-
-<nz-spin [nzSpinning]="loading">
-  <nz-table [nzData]="displayedFilms" [nzFrontPagination]="false" [nzShowPagination]="false">
-    <thead>
-      <tr>
-        <th>Titre</th>
-        <th>Réalisateur</th>
-        <th>Durée (h)</th>
-        <th>Date sortie</th>
-        <th>Catégorie</th>
-        <th>Photo</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let film of displayedFilms">
-        <td>{{ film.titre }}</td>
-        <td>{{ film.realisateur || '-' }}</td>
-        <td>{{ film.duree | number: '1.2-2' }}</td>
-        <td>{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</td>
-        <td>
-          <nz-tag nzColor="processing">{{ film.categorieId }}</nz-tag>
-        </td>
-        <td>{{ film.photo || '-' }}</td>
-        <td>
-          <button nz-button nzType="link" (click)="openDetails(film)">Détails</button>
-        </td>
-      </tr>
-      <tr *ngIf="!loading && !authRequired && displayedFilms.length === 0">
-        <td colspan="7" class="empty-cell">Aucun film trouvé.</td>
-      </tr>
-    </tbody>
-  </nz-table>
-
-  <div class="pagination-wrap" *ngIf="total > pageSize">
-    <nz-pagination
-      [nzPageIndex]="pageIndex"
-      [nzPageSize]="pageSize"
-      [nzTotal]="total"
-      (nzPageIndexChange)="onPageIndexChange($event)"
-    ></nz-pagination>
-  </div>
-</nz-spin>
-
+<!-- Film Details Modal -->
 <nz-modal
   [nzVisible]="detailsVisible"
   nzTitle="Détails du film"
   [nzFooter]="null"
   (nzOnCancel)="closeDetails()"
+  nzWidth="560px"
 >
-  <ng-container *ngIf="selectedFilm as film">
-    <p><strong>Titre:</strong> {{ film.titre }}</p>
-    <p><strong>Réalisateur:</strong> {{ film.realisateur || '-' }}</p>
-    <p><strong>Durée:</strong> {{ film.duree | number: '1.2-2' }} h</p>
-    <p><strong>Date sortie:</strong> {{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy HH:mm') : '-' }}</p>
-    <p><strong>Catégorie:</strong> {{ film.categorieId }}</p>
-    <p><strong>Photo:</strong> {{ film.photo || '-' }}</p>
-    <p><strong>Description:</strong> {{ film.description || 'Aucune description.' }}</p>
+  <ng-container *nzModalContent>
+    <ng-container *ngIf="selectedFilm as film">
+      <div class="modal-film-header">
+        <h3 class="modal-film-title">{{ film.titre }}</h3>
+        <nz-tag nzColor="processing" class="modal-tag">Catégorie {{ film.categorieId }}</nz-tag>
+      </div>
+
+      <div class="modal-details-grid">
+        <div class="detail-card">
+          <div class="detail-icon">
+            <span nz-icon nzType="user" nzTheme="outline"></span>
+          </div>
+          <div class="detail-info">
+            <span class="detail-label">Réalisateur</span>
+            <span class="detail-value">{{ film.realisateur || 'Non renseigné' }}</span>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">
+            <span nz-icon nzType="clock-circle" nzTheme="outline"></span>
+          </div>
+          <div class="detail-info">
+            <span class="detail-label">Durée</span>
+            <span class="detail-value">{{ film.duree | number: '1.2-2' }} h</span>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">
+            <span nz-icon nzType="calendar" nzTheme="outline"></span>
+          </div>
+          <div class="detail-info">
+            <span class="detail-label">Date de sortie</span>
+            <span class="detail-value">{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : 'Non renseignée' }}</span>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-icon">
+            <span nz-icon nzType="picture" nzTheme="outline"></span>
+          </div>
+          <div class="detail-info">
+            <span class="detail-label">Photo</span>
+            <span class="detail-value">{{ film.photo || 'Aucune photo' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-description" *ngIf="film.description">
+        <h4 class="description-title">Description</h4>
+        <p class="description-text">{{ film.description }}</p>
+      </div>
+
+      <div class="modal-description" *ngIf="!film.description">
+        <h4 class="description-title">Description</h4>
+        <p class="description-text description-empty">Aucune description disponible.</p>
+      </div>
+    </ng-container>
   </ng-container>
 </nz-modal>

@@ -1,31 +1,96 @@
-<div class="home-grid">
-  <nz-card nzTitle="Cinéma SPA" class="hero-card">
-    <p>
-      Bienvenue sur Cinema Front. Parcourez les films et les projections librement.
-      Pour réserver une place, connectez-vous ou créez un compte.
+<div class="home-container">
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <h1 class="hero-title">Votre cinéma, à portée de clic</h1>
+    <p class="hero-subtitle">
+      Parcourez les films, explorez les projections et réservez vos places en quelques clics.
     </p>
-
     <div class="hero-actions">
-      <!-- Public actions always visible -->
-      <a nz-button nzType="primary" routerLink="/films">Voir les films</a>
-      <a nz-button routerLink="/projections">Rechercher des projections</a>
+      <a nz-button nzType="primary" nzGhost nzSize="large" routerLink="/films">Voir les films</a>
+      <a nz-button nzGhost nzSize="large" routerLink="/projections" class="hero-btn-default">Rechercher des projections</a>
 
       <ng-container *ngIf="currentUser$ | async as user; else guestCta">
-        <nz-tag nzColor="green">Connecté: {{ user.email }}</nz-tag>
-        <a nz-button nzType="default" routerLink="/reservations">Créer une réservation</a>
+        <a nz-button nzType="primary" nzGhost nzSize="large" routerLink="/reservations">Réserver une place</a>
       </ng-container>
 
       <ng-template #guestCta>
-        <a nz-button nzType="default" routerLink="/login">Se connecter</a>
-        <a nz-button routerLink="/register">Créer un compte</a>
+        <a nz-button nzGhost nzSize="large" routerLink="/login" class="hero-btn-default">Se connecter</a>
+        <a nz-button nzGhost nzSize="large" routerLink="/register" class="hero-btn-default">Créer un compte</a>
       </ng-template>
     </div>
-  </nz-card>
+  </div>
 
-  <nz-card nzTitle="Parcours rapide">
-    <p>1. Explorez les films et projections (aucun compte requis).</p>
-    <p>2. Trouvez une projection et consultez les places disponibles.</p>
-    <p>3. Connectez-vous ou créez un compte pour réserver.</p>
-    <p>4. Réservez puis conservez votre code de paiement.</p>
-  </nz-card>
+  <!-- Feature Cards -->
+  <div class="features-grid">
+    <a class="feature-card" routerLink="/films">
+      <div class="feature-icon-container">
+        <span nz-icon nzType="video-camera" nzTheme="outline" class="feature-icon"></span>
+      </div>
+      <h3 class="feature-title">Catalogue de films</h3>
+      <p class="feature-description">Parcourez notre collection de films sans inscription.</p>
+      <span class="feature-link">Découvrir &rarr;</span>
+    </a>
+
+    <a class="feature-card" routerLink="/projections">
+      <div class="feature-icon-container">
+        <span nz-icon nzType="search" nzTheme="outline" class="feature-icon"></span>
+      </div>
+      <h3 class="feature-title">Projections</h3>
+      <p class="feature-description">Trouvez les séances par ville, cinéma ou date.</p>
+      <span class="feature-link">Explorer &rarr;</span>
+    </a>
+
+    <a class="feature-card" routerLink="/reservations">
+      <div class="feature-icon-container">
+        <span nz-icon nzType="book" nzTheme="outline" class="feature-icon"></span>
+      </div>
+      <h3 class="feature-title">Réservation</h3>
+      <p class="feature-description">Réservez votre place en quelques étapes.</p>
+      <span class="feature-link">Réserver &rarr;</span>
+    </a>
+  </div>
+
+  <!-- How It Works -->
+  <nz-divider></nz-divider>
+
+  <div class="how-it-works">
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div class="step-icon-container">
+          <span nz-icon nzType="eye" nzTheme="outline" class="step-icon"></span>
+        </div>
+        <h4 class="step-title">Explorez</h4>
+        <p class="step-description">Parcourez les films et les projections disponibles</p>
+      </div>
+
+      <div class="step">
+        <div class="step-number">2</div>
+        <div class="step-icon-container">
+          <span nz-icon nzType="check-circle" nzTheme="outline" class="step-icon"></span>
+        </div>
+        <h4 class="step-title">Choisissez</h4>
+        <p class="step-description">Sélectionnez la projection qui vous convient</p>
+      </div>
+
+      <div class="step">
+        <div class="step-number">3</div>
+        <div class="step-icon-container">
+          <span nz-icon nzType="schedule" nzTheme="outline" class="step-icon"></span>
+        </div>
+        <h4 class="step-title">Réservez</h4>
+        <p class="step-description">Choisissez votre siège et réservez votre place</p>
+      </div>
+
+      <div class="step">
+        <div class="step-number">4</div>
+        <div class="step-icon-container">
+          <span nz-icon nzType="smile" nzTheme="outline" class="step-icon"></span>
+        </div>
+        <h4 class="step-title">Profitez</h4>
+        <p class="step-description">Présentez-vous et profitez du spectacle</p>
+      </div>
+    </div>
+  </div>
 </div>

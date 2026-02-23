@@ -41,7 +41,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             // Protected action: clear session and redirect to login
             authService.logout(false);
             const returnUrl = router.routerState.snapshot.url;
-            void router.navigate(['/login'], { queryParams: { redirect: returnUrl } });
+            const safeReturnUrl = authService.safeRedirectUrl(returnUrl);
+            void router.navigate(['/login'], {
+              queryParams: { redirect: safeReturnUrl, reason: 'session_expired', url: req.url }
+            });
             message.error('Session expirée. Veuillez vous reconnecter.');
           } else {
             // Public browsing: show non-blocking info message, do NOT redirect

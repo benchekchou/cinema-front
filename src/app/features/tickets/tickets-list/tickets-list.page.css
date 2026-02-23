@@ -1,28 +1,170 @@
+/* ===== LAYOUT ===== */
+.tickets-container {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+/* ===== PAGE HEADER ===== */
 .page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color-light);
+  box-shadow: var(--shadow-sm);
 }
 
-.page-header h2 {
-  margin: 0;
+.header-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ticket-count {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
 }
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-3);
 }
 
+/* ===== BUTTONS ===== */
+.refresh-btn {
+  transition: all var(--transition-fast);
+  border-radius: var(--radius-sm);
+}
+
+.refresh-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.create-btn {
+  transition: all var(--transition-base);
+}
+
+.create-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+/* ===== TABLE ===== */
+.tickets-table {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.id-cell {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.client-cell {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.price-cell {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-medium);
+}
+
+.status-tag {
+  border-radius: var(--radius-sm);
+}
+
+.actions-cell {
+  white-space: nowrap;
+}
+
+.action-link {
+  font-size: var(--font-size-sm);
+  transition: opacity var(--transition-fast);
+}
+
+.action-link:hover {
+  opacity: 0.8;
+}
+
+.delete-link {
+  font-size: var(--font-size-sm);
+  transition: opacity var(--transition-fast);
+}
+
+.delete-link:hover {
+  opacity: 0.8;
+}
+
+/* ===== EMPTY STATE ===== */
 .empty-cell {
   text-align: center;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--text-tertiary);
+  font-size: var(--font-size-sm);
+  padding: var(--space-10) 0 !important;
+  letter-spacing: 0.01em;
 }
 
-@media (max-width: 768px) {
+/* ===== DRAWER DETAILS ===== */
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-color-light);
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.detail-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 992px) {
+  .tickets-container {
+    padding: var(--space-4);
+  }
+
   .page-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+
+  .actions-cell button,
+  .actions-cell a {
+    padding-left: var(--space-1);
+    padding-right: var(--space-1);
   }
 }

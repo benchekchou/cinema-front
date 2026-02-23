@@ -1,122 +1,152 @@
-<nz-card nzTitle="Recherche de projections">
-  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="search(true)">
-    <div class="search-grid">
-      <nz-form-item>
-        <nz-form-label>Ville ID</nz-form-label>
-        <nz-form-control>
-          <nz-input-number formControlName="villeId" [nzMin]="1"></nz-input-number>
-        </nz-form-control>
-      </nz-form-item>
+<div class="fade-in">
+  <h2 class="page-title">Recherche de projections</h2>
 
-      <nz-form-item>
-        <nz-form-label>Cinema ID</nz-form-label>
-        <nz-form-control>
-          <nz-input-number formControlName="cinemaId" [nzMin]="1"></nz-input-number>
-        </nz-form-control>
-      </nz-form-item>
+  <nz-card>
+    <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="search(true)">
+      <div class="search-grid">
+        <nz-form-item>
+          <nz-form-label>Ville ID</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="villeId" [nzMin]="1" [nzPlaceHolder]="'Ex: 1'"></nz-input-number>
+          </nz-form-control>
+          <span class="field-hint">Identifiant de la ville</span>
+        </nz-form-item>
 
-      <nz-form-item>
-        <nz-form-label>Date</nz-form-label>
-        <nz-form-control>
-          <nz-date-picker formControlName="date"></nz-date-picker>
-        </nz-form-control>
-      </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>Cinema ID</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="cinemaId" [nzMin]="1" [nzPlaceHolder]="'Ex: 1'"></nz-input-number>
+          </nz-form-control>
+          <span class="field-hint">Identifiant du cinema</span>
+        </nz-form-item>
 
-      <nz-form-item>
-        <nz-form-label>Taille de page</nz-form-label>
-        <nz-form-control>
-          <nz-input-number formControlName="size" [nzMin]="1" [nzMax]="100"></nz-input-number>
-        </nz-form-control>
-      </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>Date</nz-form-label>
+          <nz-form-control>
+            <nz-date-picker formControlName="date" nzPlaceHolder="Choisir une date"></nz-date-picker>
+          </nz-form-control>
+          <span class="field-hint">Date de la projection</span>
+        </nz-form-item>
 
-      <nz-form-item>
-        <nz-form-label>Tri</nz-form-label>
-        <nz-form-control>
-          <nz-select formControlName="sortField">
-            <nz-option nzLabel="Date projection" nzValue="dateProjection"></nz-option>
-            <nz-option nzLabel="Prix" nzValue="prix"></nz-option>
-            <nz-option nzLabel="Film" nzValue="filmTitre"></nz-option>
-            <nz-option nzLabel="Ville" nzValue="villeNom"></nz-option>
-          </nz-select>
-        </nz-form-control>
-      </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>Taille de page</nz-form-label>
+          <nz-form-control>
+            <nz-input-number formControlName="size" [nzMin]="1" [nzMax]="100"></nz-input-number>
+          </nz-form-control>
+          <span class="field-hint">Nombre de resultats par page</span>
+        </nz-form-item>
 
-      <nz-form-item>
-        <nz-form-label>Ordre</nz-form-label>
-        <nz-form-control>
-          <nz-select formControlName="sortDirection">
-            <nz-option nzLabel="Asc" nzValue="asc"></nz-option>
-            <nz-option nzLabel="Desc" nzValue="desc"></nz-option>
-          </nz-select>
-        </nz-form-control>
-      </nz-form-item>
-    </div>
+        <nz-form-item>
+          <nz-form-label>Tri</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="sortField">
+              <nz-option nzLabel="Date projection" nzValue="dateProjection"></nz-option>
+              <nz-option nzLabel="Prix" nzValue="prix"></nz-option>
+              <nz-option nzLabel="Film" nzValue="filmTitre"></nz-option>
+              <nz-option nzLabel="Ville" nzValue="villeNom"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
 
-    <div class="form-footer">
-      <button nz-button nzType="primary" [nzLoading]="loading">Rechercher</button>
-      <span class="hint" *ngIf="form.errors?.['atLeastOneFilter'] && (form.touched || form.dirty)">
-        Au moins un filtre (ville, cinema ou date) est requis.
-      </span>
-    </div>
-  </form>
+        <nz-form-item>
+          <nz-form-label>Ordre</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="sortDirection">
+              <nz-option nzLabel="Ascendant" nzValue="asc"></nz-option>
+              <nz-option nzLabel="Descendant" nzValue="desc"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
 
-  <nz-alert
-    *ngIf="authRequired"
-    nzType="info"
-    nzShowIcon
-    nzMessage="Connectez-vous pour accéder à cette fonctionnalité"
-    [nzDescription]="authBannerTpl"
-    class="auth-banner"
-  ></nz-alert>
-  <ng-template #authBannerTpl>
-    <div class="auth-banner-actions">
-      <a nz-button nzType="primary" nzSize="small" routerLink="/login" [queryParams]="{ redirect: '/projections' }">Se connecter</a>
-      <a nz-button nzSize="small" routerLink="/register">Créer un compte</a>
-    </div>
-  </ng-template>
+      <div class="form-footer">
+        <button nz-button nzType="primary" [nzLoading]="loading">
+          <span>Rechercher</span>
+        </button>
+        <span class="filter-hint" *ngIf="form.errors?.['atLeastOneFilter'] && (form.touched || form.dirty)">
+          Veuillez renseigner au moins un filtre (ville, cinema ou date).
+        </span>
+      </div>
+    </form>
 
-  <nz-spin [nzSpinning]="loading">
-    <nz-table [nzData]="projections" [nzFrontPagination]="false" [nzShowPagination]="false" class="table-space">
-      <thead>
-        <tr>
-          <th>Film</th>
-          <th>Ville</th>
-          <th>Cinema</th>
-          <th>Salle</th>
-          <th>Date projection</th>
-          <th>Prix</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let projection of projections">
-          <td>{{ projection.filmTitre }}</td>
-          <td>{{ projection.villeNom }}</td>
-          <td>{{ projection.cinemaNom }}</td>
-          <td>{{ projection.salleNom }}</td>
-          <td>{{ projection.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</td>
-          <td>{{ projection.prix | number: '1.2-2' }}</td>
-          <td>
-            <button nz-button nzType="link" (click)="openAvailablePlaces(projection)">Voir places disponibles</button>
-          </td>
-        </tr>
+    <nz-alert
+      *ngIf="authRequired"
+      nzType="info"
+      nzShowIcon
+      nzMessage="Authentification requise"
+      [nzDescription]="authBannerTpl"
+      class="auth-banner"
+    ></nz-alert>
+    <ng-template #authBannerTpl>
+      <p class="auth-banner-text">Connectez-vous pour acceder aux projections disponibles.</p>
+      <div class="auth-banner-actions">
+        <a nz-button nzType="primary" nzSize="small" routerLink="/login" [queryParams]="{ redirect: '/projections' }">Se connecter</a>
+        <a nz-button nzSize="small" routerLink="/register">Creer un compte</a>
+      </div>
+    </ng-template>
 
-        <tr *ngIf="!loading && !authRequired && projections.length === 0">
-          <td colspan="7" class="empty-cell">Aucune projection trouvée.</td>
-        </tr>
-      </tbody>
-    </nz-table>
+    <nz-spin [nzSpinning]="loading">
+      <nz-table
+        [nzData]="projections"
+        [nzFrontPagination]="false"
+        [nzShowPagination]="false"
+        class="table-space"
+      >
+        <thead>
+          <tr>
+            <th>Film</th>
+            <th>Ville</th>
+            <th>Cinema</th>
+            <th>Salle</th>
+            <th>Date projection</th>
+            <th>Prix</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let projection of projections; trackBy: trackByProjectionId">
+            <td>
+              <span class="film-title">{{ projection.filmTitre }}</span>
+            </td>
+            <td>{{ projection.villeNom }}</td>
+            <td>{{ projection.cinemaNom }}</td>
+            <td>{{ projection.salleNom }}</td>
+            <td>
+              <span class="date-value">{{ projection.dateProjection | date: 'dd/MM/yyyy HH:mm' }}</span>
+            </td>
+            <td>
+              <span class="price-badge">{{ projection.prix | number: '1.2-2' }} MAD</span>
+            </td>
+            <td>
+              <button nz-button nzType="link" class="action-link" (click)="openAvailablePlaces(projection)">
+                Voir places disponibles
+              </button>
+            </td>
+          </tr>
 
-    <div class="pagination-wrap" *ngIf="total > pageSize">
-      <nz-pagination
-        [nzPageIndex]="pageIndex"
-        [nzPageSize]="pageSize"
-        [nzTotal]="total"
-        (nzPageIndexChange)="onPageChange($event)"
-      ></nz-pagination>
-    </div>
-  </nz-spin>
-</nz-card>
+          <tr *ngIf="!loading && !authRequired && projections.length === 0">
+            <td colspan="7" class="empty-cell">
+              <div class="empty-state">
+                <span class="empty-icon">&#128269;</span>
+                <span class="empty-text">Aucune projection trouvee.</span>
+                <span class="empty-subtext">Modifiez vos criteres de recherche et reessayez.</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+
+      <div class="pagination-wrap" *ngIf="total > pageSize">
+        <nz-pagination
+          [nzPageIndex]="pageIndex"
+          [nzPageSize]="pageSize"
+          [nzTotal]="total"
+          (nzPageIndexChange)="onPageChange($event)"
+        ></nz-pagination>
+      </div>
+    </nz-spin>
+  </nz-card>
+</div>
 
 <app-available-places-modal
   [visible]="placesModalVisible"

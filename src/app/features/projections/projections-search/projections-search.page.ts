@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -56,7 +56,8 @@ const atLeastOneFilterValidator: ValidatorFn = (control: AbstractControl): Valid
     AvailablePlacesModalComponent
   ],
   templateUrl: './projections-search.page.html',
-  styleUrls: ['./projections-search.page.css']
+  styleUrls: ['./projections-search.page.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProjectionsSearchPageComponent {
   loading = false;
@@ -89,8 +90,13 @@ export class ProjectionsSearchPageComponent {
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly projectionsApi: ProjectionsApiService
+    private readonly projectionsApi: ProjectionsApiService,
+    private readonly cdr: ChangeDetectorRef
   ) {}
+
+  trackByProjectionId(_index: number, item: ProjectionSearchResponse): number {
+    return item.projectionId;
+  }
 
   search(resetPage = false): void {
     if (this.form.invalid) {
@@ -120,6 +126,7 @@ export class ProjectionsSearchPageComponent {
       .pipe(
         finalize(() => {
           this.loading = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -127,11 +134,13 @@ export class ProjectionsSearchPageComponent {
         next: (response) => {
           this.projections = response.content;
           this.total = response.totalElements;
+          this.cdr.markForCheck();
         },
         error: (err: unknown) => {
           if (err instanceof HttpErrorResponse && err.status === 401) {
             this.authRequired = true;
           }
+          this.cdr.markForCheck();
         }
       });
   }

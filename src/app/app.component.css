@@ -1,59 +1,278 @@
+/* =============================================
+   APP SHELL — Layout, Header, Sidebar, Content
+   ============================================= */
+
+/* ---------- Layout ---------- */
 .app-layout {
   min-height: 100vh;
 }
 
+.app-body {
+  min-height: calc(100vh - var(--header-height));
+}
+
+/* ---------- Header ---------- */
 .app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  background: #001529;
-  color: #fff;
-  padding: 0 24px;
+  height: var(--header-height);
+  padding: 0 var(--space-6);
+  background: var(--bg-header);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  z-index: var(--z-sticky);
+  line-height: var(--header-height);
 }
 
-.brand {
-  cursor: pointer;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.header-actions {
+.header-left {
   display: flex;
   align-items: center;
-  gap: 8px;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- Brand ---------- */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity var(--transition-fast);
+}
+
+.brand:hover {
+  opacity: 0.85;
+}
+
+.brand-icon {
+  font-size: 26px;
+  color: var(--color-primary);
+  filter: drop-shadow(0 0 6px rgba(99, 102, 241, 0.4));
+}
+
+.brand-name {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.5px;
+  background: var(--color-primary-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Header Buttons (Guest) ---------- */
+.header-btn {
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- User Avatar & Dropdown ---------- */
+.user-trigger {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-gradient);
+  color: var(--text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  user-select: none;
+  transition: box-shadow var(--transition-fast);
+}
+
+.user-avatar:hover {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+}
+
+.user-dropdown {
+  min-width: 200px;
+  padding: var(--space-1) 0;
+}
+
+.dropdown-user-info {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.dropdown-user-info .anticon {
+  margin-right: var(--space-2);
+  color: var(--text-tertiary);
+}
+
+.role-badge {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+}
+
+.dropdown-logout {
+  color: var(--color-error);
+}
+
+.dropdown-logout .anticon {
+  margin-right: var(--space-2);
+}
+
+/* ---------- Sidebar ---------- */
 .app-sider {
-  min-height: calc(100vh - 64px);
+  background: var(--bg-sider) !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: all var(--transition-slow);
 }
 
+.app-sider::-webkit-scrollbar {
+  width: 4px;
+}
+
+.app-sider::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-full);
+}
+
+.sider-menu {
+  background: transparent !important;
+  border-right: none !important;
+  padding-top: var(--space-2);
+}
+
+/* Menu items */
+.sider-menu .ant-menu-item {
+  margin: 2px var(--space-2);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.sider-menu .ant-menu-item .anticon {
+  font-size: 16px;
+}
+
+.sider-menu .ant-menu-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Active state */
+.sider-menu .ant-menu-item.active,
+.sider-menu .ant-menu-item-selected {
+  background: var(--bg-sider-active) !important;
+  border-left: 3px solid var(--color-primary);
+  color: #fff;
+  font-weight: var(--font-weight-medium);
+}
+
+.sider-menu .ant-menu-item.active::after,
+.sider-menu .ant-menu-item-selected::after {
+  display: none;
+}
+
+/* Menu group title */
+.sider-menu .ant-menu-item-group-title {
+  color: var(--text-tertiary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding-left: var(--space-6);
+  margin-top: var(--space-2);
+}
+
+/* Sidebar divider between sections */
+.menu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: var(--space-3) var(--space-4);
+  list-style: none;
+  pointer-events: none;
+}
+
+/* Lock icon */
+.lock-icon {
+  margin-left: var(--space-1);
+  font-size: 11px;
+  opacity: 0.5;
+  vertical-align: middle;
+}
+
+/* Collapse trigger styling */
+::ng-deep .app-sider .ant-layout-sider-trigger {
+  background: rgba(0, 0, 0, 0.2);
+  transition: background var(--transition-fast);
+}
+
+::ng-deep .app-sider .ant-layout-sider-trigger:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Content ---------- */
 .app-content {
-  padding: 20px;
-  background: #f5f7fb;
+  background: var(--bg-body);
+  padding: var(--space-6);
+  min-height: calc(100vh - var(--header-height));
+  transition: padding var(--transition-fast);
 }
 
 .content-wrapper {
-  max-width: 1400px;
+  max-width: var(--content-max-width);
   margin: 0 auto;
 }
 
-.lock-icon {
-  margin-left: 6px;
-  font-size: 12px;
-  opacity: 0.7;
-}
-
+/* =============================================
+   RESPONSIVE
+   ============================================= */
 @media (max-width: 992px) {
   .app-header {
-    padding: 0 12px;
+    padding: 0 var(--space-4);
   }
 
-  .brand {
-    font-size: 16px;
+  .brand-name {
+    font-size: var(--font-size-lg);
+  }
+
+  .brand-icon {
+    font-size: 22px;
   }
 
   .app-content {
-    padding: 12px;
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 576px) {
+  .app-header {
+    padding: 0 var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .brand-name {
+    font-size: var(--font-size-base);
+    letter-spacing: 0;
+  }
+
+  .brand-icon {
+    font-size: 20px;
+  }
+
+  .header-btn {
+    font-size: var(--font-size-xs);
+    padding: 0 var(--space-2);
+  }
+
+  .app-content {
+    padding: var(--space-3);
   }
 }

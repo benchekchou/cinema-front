@@ -1,73 +1,120 @@
-<div class="page-header">
-  <h2>Tickets (Admin / Debug)</h2>
+<div class="tickets-container fade-in">
+  <h2 class="page-title">Tickets (Admin / Debug)</h2>
 
-  <div class="actions">
-    <button nz-button (click)="loadTickets()" [nzLoading]="loading">Actualiser</button>
-    <button nz-button nzType="primary" (click)="openCreateForm()">Créer ticket</button>
+  <div class="page-header">
+    <div class="header-info">
+      <span class="ticket-count" *ngIf="!loading">{{ tickets.length }} ticket(s)</span>
+    </div>
+    <div class="actions">
+      <button nz-button (click)="loadTickets()" [nzLoading]="loading" class="refresh-btn">Actualiser</button>
+      <button nz-button nzType="primary" (click)="openCreateForm()" class="create-btn">Créer ticket</button>
+    </div>
   </div>
+
+  <nz-spin [nzSpinning]="loading">
+    <nz-table
+      [nzData]="tickets"
+      [nzFrontPagination]="true"
+      [nzPageSize]="10"
+      class="tickets-table"
+    >
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom client</th>
+          <th>Prix</th>
+          <th>Code paiement</th>
+          <th>Réservée</th>
+          <th>Place</th>
+          <th>Projection</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let ticket of tickets; trackBy: trackByTicketId">
+          <td class="id-cell">{{ ticket.id ?? '-' }}</td>
+          <td class="client-cell">{{ ticket.nomClient || '-' }}</td>
+          <td class="price-cell">{{ ticket.prix | number: '1.2-2' }}</td>
+          <td>{{ ticket.codePayement }}</td>
+          <td>
+            <nz-tag [nzColor]="ticket.reservee ? 'success' : 'default'" class="status-tag">
+              {{ ticket.reservee ? 'Oui' : 'Non' }}
+            </nz-tag>
+          </td>
+          <td>{{ ticket.placeId }}</td>
+          <td>{{ ticket.projectionId }}</td>
+          <td class="actions-cell">
+            <button nz-button nzType="link" (click)="openDetails(ticket)" class="action-link">Voir</button>
+            <button nz-button nzType="link" (click)="openEditForm(ticket)" class="action-link">Modifier</button>
+            <a
+              nz-button
+              nzType="link"
+              nzDanger
+              nz-popconfirm
+              nzPopconfirmTitle="Supprimer ce ticket ?"
+              (nzOnConfirm)="deleteTicket(ticket)"
+              class="delete-link"
+            >
+              Supprimer
+            </a>
+          </td>
+        </tr>
+        <tr *ngIf="!loading && tickets.length === 0">
+          <td colspan="8" class="empty-cell">Aucun ticket.</td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </nz-spin>
 </div>
 
-<nz-spin [nzSpinning]="loading">
-  <nz-table [nzData]="tickets" [nzFrontPagination]="true" [nzPageSize]="10">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Nom client</th>
-        <th>Prix</th>
-        <th>Code paiement</th>
-        <th>Réservée</th>
-        <th>Place</th>
-        <th>Projection</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let ticket of tickets">
-        <td>{{ ticket.id ?? '-' }}</td>
-        <td>{{ ticket.nomClient || '-' }}</td>
-        <td>{{ ticket.prix | number: '1.2-2' }}</td>
-        <td>{{ ticket.codePayement }}</td>
-        <td>
-          <nz-tag [nzColor]="ticket.reservee ? 'success' : 'default'">
-            {{ ticket.reservee ? 'Oui' : 'Non' }}
-          </nz-tag>
-        </td>
-        <td>{{ ticket.placeId }}</td>
-        <td>{{ ticket.projectionId }}</td>
-        <td>
-          <button nz-button nzType="link" (click)="openDetails(ticket)">Voir</button>
-          <button nz-button nzType="link" (click)="openEditForm(ticket)">Modifier</button>
-          <a
-            nz-button
-            nzType="link"
-            nzDanger
-            nz-popconfirm
-            nzPopconfirmTitle="Supprimer ce ticket ?"
-            (nzOnConfirm)="deleteTicket(ticket)"
-          >
-            Supprimer
-          </a>
-        </td>
-      </tr>
-      <tr *ngIf="!loading && tickets.length === 0">
-        <td colspan="8" class="empty-cell">Aucun ticket.</td>
-      </tr>
-    </tbody>
-  </nz-table>
-</nz-spin>
-
-<nz-drawer [nzVisible]="drawerVisible" nzTitle="Détails ticket" [nzWidth]="420" (nzOnClose)="closeDrawer()">
-  <ng-container *ngIf="selectedTicket as ticket">
-    <p><strong>ID:</strong> {{ ticket.id ?? '-' }}</p>
-    <p><strong>Nom client:</strong> {{ ticket.nomClient || '-' }}</p>
-    <p><strong>Prix:</strong> {{ ticket.prix | number: '1.2-2' }}</p>
-    <p><strong>Code paiement:</strong> {{ ticket.codePayement }}</p>
-    <p><strong>Réservée:</strong> {{ ticket.reservee ? 'Oui' : 'Non' }}</p>
-    <p><strong>Place ID:</strong> {{ ticket.placeId }}</p>
-    <p><strong>Projection ID:</strong> {{ ticket.projectionId }}</p>
+<!-- Drawer: Ticket Details -->
+<nz-drawer
+  [nzVisible]="drawerVisible"
+  nzTitle="Détails ticket"
+  [nzWidth]="420"
+  (nzOnClose)="closeDrawer()"
+>
+  <ng-container *nzDrawerContent>
+    <ng-container *ngIf="selectedTicket as ticket">
+      <div class="detail-list">
+        <div class="detail-item">
+          <span class="detail-label">ID</span>
+          <span class="detail-value">{{ ticket.id ?? '-' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Nom client</span>
+          <span class="detail-value">{{ ticket.nomClient || '-' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Prix</span>
+          <span class="detail-value">{{ ticket.prix | number: '1.2-2' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Code paiement</span>
+          <span class="detail-value">{{ ticket.codePayement }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Réservée</span>
+          <span class="detail-value">
+            <nz-tag [nzColor]="ticket.reservee ? 'success' : 'default'">
+              {{ ticket.reservee ? 'Oui' : 'Non' }}
+            </nz-tag>
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Place ID</span>
+          <span class="detail-value">{{ ticket.placeId }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Projection ID</span>
+          <span class="detail-value">{{ ticket.projectionId }}</span>
+        </div>
+      </div>
+    </ng-container>
   </ng-container>
 </nz-drawer>
 
+<!-- Modal: Ticket Form -->
 <nz-modal
   [nzVisible]="formVisible"
   [nzTitle]="formMode === 'create' ? 'Créer ticket' : 'Modifier ticket'"
@@ -75,11 +122,13 @@
   [nzFooter]="null"
   (nzOnCancel)="closeForm()"
 >
-  <app-ticket-form
-    [mode]="formMode"
-    [ticket]="selectedTicket"
-    [loading]="formLoading"
-    (cancelForm)="closeForm()"
-    (saveTicket)="submitTicket($event)"
-  ></app-ticket-form>
+  <ng-container *nzModalContent>
+    <app-ticket-form
+      [mode]="formMode"
+      [ticket]="selectedTicket"
+      [loading]="formLoading"
+      (cancelForm)="closeForm()"
+      (saveTicket)="submitTicket($event)"
+    ></app-ticket-form>
+  </ng-container>
 </nz-modal>

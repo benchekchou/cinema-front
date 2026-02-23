@@ -1,5 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -14,9 +25,17 @@ import { AvailablePlace } from '../../../models/projections.models';
 @Component({
   selector: 'app-available-places-modal',
   standalone: true,
-  imports: [CommonModule, NzButtonModule, NzModalModule, NzPaginationModule, NzSpinModule, NzTableModule],
+  imports: [
+    CommonModule,
+    NzButtonModule,
+    NzModalModule,
+    NzPaginationModule,
+    NzSpinModule,
+    NzTableModule
+  ],
   templateUrl: './available-places-modal.component.html',
-  styleUrls: ['./available-places-modal.component.css']
+  styleUrls: ['./available-places-modal.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AvailablePlacesModalComponent implements OnChanges {
   @Input() visible = false;
@@ -33,8 +52,13 @@ export class AvailablePlacesModalComponent implements OnChanges {
   places: AvailablePlace[] = [];
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(private readonly projectionsApi: ProjectionsApiService) {}
+
+  trackByPlaceId(_index: number, place: AvailablePlace): number {
+    return place.placeId;
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     const visibleChanged = changes['visible'];
@@ -78,6 +102,7 @@ export class AvailablePlacesModalComponent implements OnChanges {
       .pipe(
         finalize(() => {
           this.loading = false;
+          this.cdr.markForCheck();
         }),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -85,6 +110,7 @@ export class AvailablePlacesModalComponent implements OnChanges {
         this.places = response.content;
         this.total = response.totalElements;
         this.pageSize = response.size || this.pageSize;
+        this.cdr.markForCheck();
       });
   }
 }

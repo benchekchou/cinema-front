@@ -1,92 +1,169 @@
-<nz-card nzTitle="Recherche de films par catégorie">
-  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="search(true)">
-    <div class="search-grid">
-      <nz-form-item>
-        <nz-form-label nzRequired>Catégorie ID</nz-form-label>
-        <nz-form-control nzErrorTip="Catégorie requise">
-          <nz-input-number formControlName="categorieId" [nzMin]="1"></nz-input-number>
-        </nz-form-control>
-      </nz-form-item>
+<div class="search-page fade-in">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-content">
+      <h2 class="page-title">Recherche par catégorie</h2>
+      <p class="page-subtitle">Filtrez les films par catégorie avec tri et pagination</p>
+    </div>
+  </div>
 
-      <nz-form-item>
-        <nz-form-label>Taille de page</nz-form-label>
-        <nz-form-control>
-          <nz-input-number formControlName="size" [nzMin]="1" [nzMax]="100"></nz-input-number>
-        </nz-form-control>
-      </nz-form-item>
-
-      <nz-form-item>
-        <nz-form-label>Tri</nz-form-label>
-        <nz-form-control>
-          <nz-select formControlName="sortField">
-            <nz-option nzLabel="Titre" nzValue="titre"></nz-option>
-            <nz-option nzLabel="Date sortie" nzValue="dateSortie"></nz-option>
-            <nz-option nzLabel="Durée" nzValue="duree"></nz-option>
-          </nz-select>
-        </nz-form-control>
-      </nz-form-item>
-
-      <nz-form-item>
-        <nz-form-label>Ordre</nz-form-label>
-        <nz-form-control>
-          <nz-select formControlName="sortDirection">
-            <nz-option nzLabel="Asc" nzValue="asc"></nz-option>
-            <nz-option nzLabel="Desc" nzValue="desc"></nz-option>
-          </nz-select>
-        </nz-form-control>
-      </nz-form-item>
+  <!-- Search Form Card -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <span nz-icon nzType="filter" nzTheme="outline" class="form-card-icon"></span>
+      <span class="form-card-title">Critères de recherche</span>
     </div>
 
-    <button nz-button nzType="primary" [nzLoading]="loading">Rechercher</button>
-  </form>
+    <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="search(true)">
+      <div class="search-grid">
+        <nz-form-item>
+          <nz-form-label nzRequired>Catégorie ID</nz-form-label>
+          <nz-form-control nzErrorTip="Catégorie requise (minimum 1)">
+            <nz-input-number
+              formControlName="categorieId"
+              [nzMin]="1"
+              [nzPlaceHolder]="'Ex: 1'"
+              class="full-width"
+            ></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
 
-  <nz-alert
+        <nz-form-item>
+          <nz-form-label>Taille de page</nz-form-label>
+          <nz-form-control>
+            <nz-input-number
+              formControlName="size"
+              [nzMin]="1"
+              [nzMax]="100"
+              class="full-width"
+            ></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Tri</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="sortField">
+              <nz-option nzLabel="Titre" nzValue="titre"></nz-option>
+              <nz-option nzLabel="Date sortie" nzValue="dateSortie"></nz-option>
+              <nz-option nzLabel="Durée" nzValue="duree"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <nz-form-label>Ordre</nz-form-label>
+          <nz-form-control>
+            <nz-select formControlName="sortDirection">
+              <nz-option nzLabel="Ascendant" nzValue="asc"></nz-option>
+              <nz-option nzLabel="Descendant" nzValue="desc"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="form-actions">
+        <button nz-button nzType="primary" [nzLoading]="loading" class="search-btn">
+          <span nz-icon nzType="search" nzTheme="outline"></span>
+          Rechercher
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Auth Required Banner -->
+  <nz-result
     *ngIf="authRequired"
-    nzType="info"
-    nzShowIcon
-    nzMessage="Connectez-vous pour accéder à cette fonctionnalité"
-    [nzDescription]="authBannerTpl"
-    class="auth-banner"
-  ></nz-alert>
-  <ng-template #authBannerTpl>
-    <div class="auth-banner-actions">
-      <a nz-button nzType="primary" nzSize="small" routerLink="/login" [queryParams]="{ redirect: '/films/search' }">Se connecter</a>
-      <a nz-button nzSize="small" routerLink="/register">Créer un compte</a>
+    nzStatus="info"
+    nzTitle="Authentification requise"
+    nzSubTitle="Connectez-vous pour accéder à cette fonctionnalité"
+    class="auth-result"
+  >
+    <div nz-result-extra>
+      <a nz-button nzType="primary" routerLink="/login" [queryParams]="{ redirect: '/films/search' }">
+        <span nz-icon nzType="login" nzTheme="outline"></span>
+        Se connecter
+      </a>
+      <a nz-button nzType="default" routerLink="/register">
+        <span nz-icon nzType="user-add" nzTheme="outline"></span>
+        Créer un compte
+      </a>
     </div>
-  </ng-template>
+  </nz-result>
 
-  <nz-spin [nzSpinning]="loading">
-    <nz-table [nzData]="films" [nzFrontPagination]="false" [nzShowPagination]="false" class="table-space">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Titre</th>
-          <th>Réalisateur</th>
-          <th>Durée (h)</th>
-          <th>Date sortie</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let film of films">
-          <td>{{ film.id }}</td>
-          <td>{{ film.titre }}</td>
-          <td>{{ film.realisateur || '-' }}</td>
-          <td>{{ film.duree | number: '1.2-2' }}</td>
-          <td>{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</td>
-        </tr>
-        <tr *ngIf="!loading && !authRequired && films.length === 0">
-          <td colspan="5" class="empty-cell">Aucun résultat.</td>
-        </tr>
-      </tbody>
-    </nz-table>
+  <!-- Results Section -->
+  <nz-spin [nzSpinning]="loading" *ngIf="!authRequired">
+    <div class="results-container" *ngIf="films.length > 0 || loading">
+      <div class="results-header">
+        <span class="results-count" *ngIf="total > 0">
+          <span nz-icon nzType="database" nzTheme="outline"></span>
+          {{ total }} film{{ total > 1 ? 's' : '' }} trouvé{{ total > 1 ? 's' : '' }}
+        </span>
+      </div>
 
-    <div class="pagination-wrap" *ngIf="total > pageSize">
-      <nz-pagination
-        [nzPageIndex]="pageIndex"
-        [nzPageSize]="pageSize"
-        [nzTotal]="total"
-        (nzPageIndexChange)="onPageChange($event)"
-      ></nz-pagination>
+      <div class="table-container">
+        <nz-table
+          [nzData]="films"
+          [nzFrontPagination]="false"
+          [nzShowPagination]="false"
+          nzSize="middle"
+        >
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Titre</th>
+              <th>Réalisateur</th>
+              <th class="col-hide-mobile">Durée (h)</th>
+              <th class="col-hide-mobile">Date sortie</th>
+              <th>Catégorie</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let film of films; trackBy: trackByFilmId" class="film-row">
+              <td>
+                <span class="film-id">{{ film.id }}</span>
+              </td>
+              <td>
+                <span class="film-title">{{ film.titre }}</span>
+              </td>
+              <td>
+                <span class="text-secondary">{{ film.realisateur || '-' }}</span>
+              </td>
+              <td class="col-hide-mobile">
+                <span class="text-secondary">{{ film.duree | number: '1.2-2' }}</span>
+              </td>
+              <td class="col-hide-mobile">
+                <span class="text-secondary">{{ film.dateSortie ? (film.dateSortie | date: 'dd/MM/yyyy') : '-' }}</span>
+              </td>
+              <td>
+                <nz-tag nzColor="processing">{{ film.categorieId }}</nz-tag>
+              </td>
+            </tr>
+          </tbody>
+        </nz-table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-wrap" *ngIf="total > pageSize">
+        <nz-pagination
+          [nzPageIndex]="pageIndex"
+          [nzPageSize]="pageSize"
+          [nzTotal]="total"
+          (nzPageIndexChange)="onPageChange($event)"
+          nzShowQuickJumper
+        ></nz-pagination>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && films.length === 0 && total === 0" class="empty-state">
+      <nz-empty
+        nzNotFoundImage="simple"
+        [nzNotFoundContent]="emptyContentTpl"
+      ></nz-empty>
+      <ng-template #emptyContentTpl>
+        <span class="empty-text">Aucun résultat. Effectuez une recherche par catégorie.</span>
+      </ng-template>
     </div>
   </nz-spin>
-</nz-card>
+</div>
